@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大俠官股金融明年股息預算器｜財政部預算書 7 檔完整雙軌版</title>
+  <meta name="description" content="依大俠武林《股息Cover我每一天》pp.049–087 打造，嚴格收錄財政部單位預算書有披露現金股利的 7 檔上市金融股（4金2銀＋中再保），支援財政部預算書與累計EPS雙軌預估、配股還原殖利率、合理價位光譜與10年複利模擬。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f766e'/><text x='32' y='43' text-anchor='middle' font-size='30' font-weight='700' fill='white' font-family='sans-serif'>息</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #2563eb;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+    }
+    html.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #14b8a6;
+      --chart-2: #60a5fa;
+      --chart-3: #fbbf24;
+      --chart-4: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.7; }
+    .tab-btn, .mode-pill { transition: all 0.16s ease; }
+    .tab-btn.active, .mode-pill.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('gov_bank_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
+
+    <!-- Header & Stock Selector -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hdr-code-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">2886.TW</span>
+            <span id="hdr-type-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">公股金控・純現金息</span>
+            <span class="text-xs text-[var(--muted-foreground)]">《股息Cover我每一天》pp.049–087 完整雙軌版</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            財政部預算書金融股・明年股息預算器
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            嚴格收錄每年《財政部單位預算書》有披露現金股利的 7 檔上市金融股（4 金 2 銀 ＋ 中再保），結合預算書地板、累計 EPS 配發率、配股還原殖利率與 10 年複利
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+          <label class="text-[var(--muted-foreground)] flex items-center gap-1.5 bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+            <span id="hdr-price-name" class="font-semibold text-[var(--foreground)]">兆豐金</span>現價
+            <input id="global-price" type="number" step="0.05" min="1" max="300" value="44.75"
+              class="w-20 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums font-bold text-xs" />
+            <span>元</span>
+          </label>
+          <button id="btn-export-csv" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium cursor-pointer hover:opacity-85">
+            匯出 CSV
+          </button>
+          <button id="btn-reset-all" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:opacity-85" title="重設所有數值為 2026/116年度預設基準">
+            重設基準
+          </button>
+          <button id="btn-theme-toggle" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer hover:opacity-85" aria-label="切換淺色或深色模式">
+            🌓 主題
+          </button>
+        </div>
+      </div>
+
+      <!-- Stock Selector Dropdown Row -->
+      <div class="pt-2.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 flex-1">
+          <label for="stock-select" class="text-xs font-semibold text-[var(--foreground)] whitespace-nowrap">
+            財政部預算書金融股標的：
+          </label>
+          <select id="stock-select" aria-label="選擇財政部預算書披露的上市金融股"
+            class="w-full sm:w-auto sm:min-w-[320px] max-w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <optgroup label="財政部預算書：公股金控（4 金）">
+              <option value="2886">2886 兆豐金（兆豐金融控股）｜預算書 21.28億・估 1.75元</option>
+              <option value="2892">2892 第一金（第一金融控股）｜預算書 21.47億・估 1.30元</option>
+              <option value="2880">2880 華南金（華南金融控股）｜預算書 3.22億・估 1.36元</option>
+              <option value="5880">5880 合庫金（合作金庫金控）｜預算書 33.51億・估 0.82元</option>
+            </optgroup>
+            <optgroup label="財政部預算書：公股上市銀行（2 銀）">
+              <option value="2801">2801 彰銀（彰化商業銀行）｜預算書 11.76億・估 0.82元</option>
+              <option value="2834">2834 臺企銀（臺灣中小企業銀行）｜預算書 0.64億・估 0.30元</option>
+            </optgroup>
+            <optgroup label="財政部預算書：上市再保險金融股">
+              <option value="2851">2851 中再保（中央再保險）｜預算書 1.65億・估 2.20元</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="mof-quick-summary" class="text-xs font-mono tabular-nums px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">
+            116年度預算書：21.28 億 ｜ 地板 1.75 元
+          </div>
+          <span id="save-indicator" class="text-xs px-2 py-1 rounded bg-[var(--content)] text-[var(--success)] font-medium whitespace-nowrap">本機同步</span>
+        </div>
+      </div>
+
+      <!-- Adopted Dividend Mode Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)] text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium">現金股利採用口徑：</span>
+          <button type="button" data-adopt="mof" class="mode-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            財政部預算書 (<span id="pill-mof-val" class="font-mono tabular-nums">--</span>)
+          </button>
+          <button type="button" data-adopt="eps" class="mode-pill active px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            EPS×配發率 (<span id="pill-eps-val" class="font-mono tabular-nums">--</span>)
+          </button>
+          <button type="button" data-adopt="avg" class="mode-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            雙軌平均 (<span id="pill-avg-val" class="font-mono tabular-nums">--</span>)
+          </button>
+          <button type="button" data-adopt="custom" class="mode-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            自訂現金息
+          </button>
+          <input id="custom-div-input" type="number" step="0.01" min="0" max="20" value="1.80"
+            class="hidden w-20 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-xs" />
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+            預估股票股利（配股）
+            <input id="stock-div-input" type="number" step="0.05" min="0" max="5" value="0.00"
+              class="w-16 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums font-semibold text-xs" />
+            <span>元</span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- KPI 1 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)] font-medium">預估明年每股股利</span>
+          <span id="kpi-adopt-tag" class="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)]">EPS法</span>
+        </div>
+        <div class="flex items-baseline gap-1.5 flex-wrap">
+          <span id="kpi-cash-div" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--primary)]">1.83</span>
+          <span class="text-xs text-[var(--muted-foreground)]">現金</span>
+          <span id="kpi-stock-div-wrap" class="hidden text-sm font-bold font-mono tabular-nums" style="color: var(--chart-3);">+0.25 股</span>
+        </div>
+        <div id="kpi-div-sub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+          財政部地板 1.75 元
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)] font-medium">現價殖利率（現金 / 含配股）</span>
+          <span id="kpi-yield-badge" class="text-xs px-1.5 py-0.5 rounded font-medium bg-[var(--content)]">--</span>
+        </div>
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <span id="kpi-cur-yield" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">--</span>
+          <span id="kpi-total-yield-wrap" class="text-sm sm:text-base font-bold font-mono tabular-nums" style="color: var(--chart-3);"></span>
+        </div>
+        <div id="kpi-cost-yield-sub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+          個人成本現金息率 --%
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)] font-medium">預估明年實領現金＆配股</span>
+          <span id="kpi-nhi-tag" class="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)]">--</span>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-xs text-[var(--muted-foreground)]">NT$</span>
+          <span id="kpi-net-div" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">--</span>
+        </div>
+        <div id="kpi-daily-cover" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+          每天 Cover NT$ -- 元
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)] font-medium">個人式填權息＆起漲訊號</span>
+          <span id="kpi-fill-badge" class="text-xs px-1.5 py-0.5 rounded font-medium">--</span>
+        </div>
+        <div id="kpi-fill-status" class="text-base sm:text-lg font-bold leading-tight">--</div>
+        <div id="kpi-momentum-sub" class="text-xs text-[var(--muted-foreground)]">--</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+      <button type="button" data-tab="compare" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        0. 財政部 7 檔總覽比拚
+      </button>
+      <button type="button" data-tab="estimate" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        1. 雙軌股息預估 (1-3)
+      </button>
+      <button type="button" data-tab="valuation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        2. 合理價與熱錢4%矩陣 (1-6)
+      </button>
+      <button type="button" data-tab="costyield" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        3. 成本殖利率與複利 (1-5)
+      </button>
+      <button type="button" data-tab="calendar" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        4. 三段填息行事曆與分批 (1-4)
+      </button>
+      <button type="button" data-tab="reference" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        5. 個股歷史實證與書中精華
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 0: 財政部 7 檔總覽比拚 ==================== -->
+    <section id="tab-compare" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">財政部預算書披露 7 檔上市金融股（4 金 2 銀 ＋ 中再保）全覽</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              只列示每年財政部單位預算書有明確披露現金股利金額之上市金融股（已排除非金融股關貿 6183 及未上市臺銀／土銀／輸銀）。點擊任一列即可切換並進入詳細試算。
+            </p>
+          </div>
+          <span id="compare-total-mof" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] whitespace-nowrap">
+            7 檔預算現金股利合計：-- 億元
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[780px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2.5 px-2">預算書金融股</th>
+                <th class="text-right py-2.5 px-2">現價</th>
+                <th class="text-right py-2.5 px-2">累計 EPS (年增)</th>
+                <th class="text-right py-2.5 px-2">預算書地板</th>
+                <th class="text-right py-2.5 px-2">EPS法現金</th>
+                <th class="text-right py-2.5 px-2">預估配股</th>
+                <th class="text-right py-2.5 px-2">現金息率</th>
+                <th class="text-right py-2.5 px-2">含配股總息率</th>
+                <th class="text-center py-2.5 px-2">起漲訊號</th>
+                <th class="text-right py-2.5 px-2">操作</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stacked Yield Comparison Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">7 檔預算書金融股「預估現金殖利率 ＋ 配股還原殖利率」橫向對比</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              依你目前上方選定的「現金股利採用口徑」即時繪製；虛線為 1-6 節熱錢效應 4% 參考線。
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--chart-1);"></span>現金殖利率</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--chart-3);"></span>配股還原殖利率</span>
+          </div>
+        </div>
+        <div id="compare-yield-chart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: 雙軌股息預估 ==================== -->
+    <section id="tab-estimate" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Track A -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="border-b border-[var(--border)] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-2);"></span>
+              <h2 class="text-sm sm:text-base font-bold">軌跡 A：財政部預算書「偷看答案法」</h2>
+            </div>
+            <p id="mof-stock-note" class="text-xs text-[var(--muted-foreground)] mt-1">
+              每年 9–12 月查財政部明年度單位預算案，以官股上繳國庫現金預算倒推每股地板現金股利。
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">財政部編列上繳股利（千元）</span>
+                <input id="mof-budget-k" type="number" step="1000" min="0" value="2128000"
+                  class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+                <span id="mof-budget-yi" class="block text-xs text-[var(--muted-foreground)]">--</span>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">財政部持有該股股數（股）</span>
+                <input id="mof-shares" type="number" step="100000" min="1" value="1216422727"
+                  class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+                <span id="mof-shares-yi" class="block text-xs text-[var(--muted-foreground)]">--</span>
+              </label>
+            </div>
+
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">公式：上繳預算金額 ÷ 財政部持股數</div>
+                <div id="mof-formula-text" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">--</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-[var(--muted-foreground)]">預算書推估現金股利</div>
+                <div class="text-2xl font-bold font-mono tabular-nums" style="color: var(--chart-2);">
+                  <span id="mof-result">--</span> <span class="text-xs font-normal text-[var(--muted-foreground)]">元</span>
+                </div>
+              </div>
+            </div>
+
+            <details class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+              <summary class="font-semibold text-[var(--foreground)] cursor-pointer">如何查每年最新財政部預算書（大俠 4 步驟）</summary>
+              <ol class="list-decimal pl-4 mt-2 space-y-1 leading-relaxed">
+                <li>Google 搜尋「財政部 單位預算案」，下載明年度完整版 PDF（約每年 9 月送審、12 月定案）。</li>
+                <li>開啟 PDF 搜尋「現金股利」或「兆豐金」，同頁歲入來源表即可一次看到<strong>合庫金、第一金、兆豐金、彰銀、華南金、臺企銀、中再保</strong>全部上繳金額。</li>
+                <li>至公開資訊觀測站查「財政部」最新持股數（若有除權配股，財政部持股數會同步微增）。</li>
+                <li>留意：預算書僅列「現金股利」，對有配股的合庫金、彰銀、臺企銀，最終合計股利通常會高於預算書地板！</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <!-- Track B -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="border-b border-[var(--border)] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1);"></span>
+              <h2 class="text-sm sm:text-base font-bold">軌跡 B：累計 EPS × 現金配發率推估法</h2>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              依每月自結 EPS（或季報 EPS）推估全年獲利，再乘以歷史現金盈餘分配率，並可設定配股數額。
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">已公布月數</span>
+                <select id="eps-months" class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono text-sm">
+                  <option value="1">前 1 月</option><option value="2">前 2 月</option><option value="3">前 3 月 (Q1)</option>
+                  <option value="4">前 4 月</option><option value="5">前 5 月</option><option value="6">前 6 月 (H1)</option>
+                  <option value="7">前 7 月</option><option value="8">前 8 月</option><option value="9">前 9 月 (Q3)</option>
+                  <option value="10">前 10 月</option><option value="11" selected>前 11 月</option><option value="12">全年度 (12月)</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">今年累計 EPS</span>
+                <input id="cum-eps" type="number" step="0.01" min="0" max="25" value="2.40"
+                  class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">去年同期 EPS</span>
+                <input id="prev-cum-eps" type="number" step="0.01" min="0" max="25" value="2.16"
+                  class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+              </label>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+                <span class="font-medium text-[var(--muted-foreground)]">預估現金盈餘分配率</span>
+                <div id="payout-quick-btns" class="flex flex-wrap items-center gap-1"></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="payout-slider" type="range" min="10" max="95" step="0.5" value="70"
+                  class="w-full accent-[var(--primary)] cursor-pointer" />
+                <span id="payout-readout" class="w-16 text-right font-mono tabular-nums font-bold text-sm">70.0%</span>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">
+                    線性推估全年 EPS：<span id="est-annual-eps" class="font-mono tabular-nums font-bold text-[var(--foreground)]">--</span> 元
+                  </div>
+                  <div id="eps-yoy-text" class="text-xs font-mono tabular-nums mt-0.5">--</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-[var(--muted-foreground)]">EPS 法推估現金股利</div>
+                  <div class="text-2xl font-bold font-mono tabular-nums text-[var(--primary)]">
+                    <span id="eps-result">--</span> <span class="text-xs font-normal text-[var(--muted-foreground)]">元</span>
+                  </div>
+                </div>
+              </div>
+              <div id="eps-signal-box" class="text-xs px-2.5 py-2 rounded-md border border-[var(--border)] bg-[var(--background)]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 明年每股現金股利多情境對照圖</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">比較財政部預算書地板、保守／基準／樂觀配發率與去年度實配現金股利</p>
+          </div>
+          <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">單位：元 / 股</span>
+        </div>
+        <div id="div-compare-chart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 合理價與熱錢4%矩陣 ==================== -->
+    <section id="tab-valuation" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 殖利率反推合理股價光譜（1-3 ＆ 1-6 節）</h2>
+            <p id="val-formula-desc" class="text-xs text-[var(--muted-foreground)]">--</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1 border border-[var(--border)] rounded-lg p-0.5 bg-[var(--content)]">
+              <button type="button" data-valmode="cash" class="valmode-btn active px-2 py-1 rounded-md cursor-pointer font-medium">純現金反推</button>
+              <button type="button" data-valmode="total" class="valmode-btn px-2 py-1 rounded-md cursor-pointer font-medium">含配股還原</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="val-price-slider" type="range" min="10" max="80" step="0.1" value="44.75" class="w-28 sm:w-40 accent-[var(--primary)] cursor-pointer" />
+              <span id="val-price-readout" class="font-mono tabular-nums font-bold w-12 text-right">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="price-gauge-svg" class="w-full overflow-x-auto"></div>
+        <div id="price-tier-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Sensitivity Matrix -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">【1-6 節核心】熱錢效應 × 殖利率壓縮敏感度矩陣</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              對照不同預估現金股利與目標殖利率（含該股近 3 年實際均值）所反推之合理股價；綠色代表現價低於或貼近該目標價。
+            </p>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">點擊任一格帶入市價試算</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[560px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2.5 px-2.5 font-semibold">目標殖利率 \ 預估現金息</th>
+                <th id="th-d0" class="text-right py-2.5 px-2.5 font-mono">--</th>
+                <th id="th-d1" class="text-right py-2.5 px-2.5 font-mono">--</th>
+                <th id="th-d2" class="text-right py-2.5 px-2.5 font-mono text-[var(--primary)]">--</th>
+                <th id="th-d3" class="text-right py-2.5 px-2.5 font-mono">--</th>
+                <th id="th-d4" class="text-right py-2.5 px-2.5 font-mono">--</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivity-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 成本殖利率與複利 ==================== -->
+    <section id="tab-costyield" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="border-b border-[var(--border)] pb-3">
+            <h2 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 個人庫存與成本設定（1-5 節）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              「個人成本殖利率 ＝ 當年股利 ÷ 自己持有均價」；若有配股，配得新股會自動計入隔年複利！
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">持有整股（張）</span>
+              <input id="hold-lots" type="number" step="1" min="0" max="10000" value="10"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">持有零股（股）</span>
+              <input id="hold-odd" type="number" step="1" min="0" max="999" value="0"
+                class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">個人持有平均成本（元）</span>
+              <input id="avg-cost" type="number" step="0.1" min="2" max="200" value="35.0"
+                class="w-24 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-right text-xs font-bold" />
+            </div>
+            <input id="avg-cost-slider" type="range" min="8" max="70" step="0.1" value="35.0"
+              class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+            <div class="text-xs font-semibold text-[var(--foreground)]">10 年股息＋配股複利滾雪球參數</div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">現金股息再投入比例（大俠：50%生活、50%滾入）</span>
+                <span id="reinvest-readout" class="font-mono font-bold">50%</span>
+              </div>
+              <input id="reinvest-slider" type="range" min="0" max="100" step="10" value="50"
+                class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">每月本業額外投入（元）</span>
+                <input id="monthly-extra" type="number" step="1000" min="0" max="500000" value="10000"
+                  class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">假設現金息年成長（%）</span>
+                <input id="div-growth" type="number" step="0.5" min="-5" max="10" value="1.5"
+                  class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold">「個人式填權息」即時檢核</h3>
+              <span id="pfill-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full">--</span>
+            </div>
+            <div id="pfill-visual" class="w-full"></div>
+            <p id="pfill-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold">明年股息＆配股入帳明細</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+                <div class="text-[var(--muted-foreground)]">預估稅前現金息</div>
+                <div id="detail-gross" class="text-base font-bold font-mono tabular-nums mt-1">--</div>
+              </div>
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+                <div class="text-[var(--muted-foreground)]">二代健保 (2.11%)</div>
+                <div id="detail-nhi" class="text-base font-bold font-mono tabular-nums mt-1">--</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">單筆 ≥ 2萬課徵</div>
+              </div>
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+                <div class="text-[var(--muted-foreground)]">實領現金淨額</div>
+                <div id="detail-net" class="text-base font-bold font-mono tabular-nums mt-1 text-[var(--primary)]">--</div>
+              </div>
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+                <div class="text-[var(--muted-foreground)]">預估新增配股</div>
+                <div id="detail-stock-shares" class="text-base font-bold font-mono tabular-nums mt-1" style="color: var(--chart-3);">0 股</div>
+                <div id="detail-stock-val" class="text-xs text-[var(--muted-foreground)] mt-0.5">依除權後市值換算</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs gap-2">
+                <span class="font-medium text-[var(--foreground)]">365 張目標進度（一天領一張該股股息）</span>
+                <span id="goal-365-text" class="font-mono tabular-nums text-[var(--primary)] font-bold">--</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+                <div id="goal-365-bar" class="h-full rounded-full transition-all duration-300" style="width: 3%; background: var(--primary);"></div>
+              </div>
+              <div id="goal-365-sub" class="text-xs text-[var(--muted-foreground)]">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Year Compounding Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 10 年現金再投入 ＋ 配股複利進化模擬</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              模擬每年將「配發股票股利 ＋ 指定比例現金息 ＋ 本業閒錢」全數滾入，追蹤張數擴張與實質投入本金殖利率（現金＋配股價值）躍升。
+            </p>
+          </div>
+          <div id="comp-summary-badge" class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--border)]">--</div>
+        </div>
+        <div id="compounding-chart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 三段填息行事曆與分批 ==================== -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">官股金融「3 段式填權息行情」與年度行事曆（1-4 節）</h2>
+            <p id="cal-stock-tip" class="text-xs text-[var(--muted-foreground)]">
+              4 大公股金控與 2 家公股銀行除權息時程高度同步（多集中在 8 月除權息、9 月發放；中再保則多於 6 月底除息、7 月發放）。
+            </p>
+          </div>
+          <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+            檢視月份：
+            <select id="cal-month-select" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-medium">
+              <option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option>
+              <option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option>
+              <option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option>
+              <option value="10">10 月</option><option value="11">11 月</option><option value="12" selected>12 月（目前）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded" style="background: var(--chart-1); color: var(--primary-foreground);">第一段填息</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">8月除權息 → 9月領息</span>
+            </div>
+            <div class="text-sm font-bold">領息回買推升行情</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              9 月初股利入帳後忠實股東回買；若全年累計 EPS 明顯勝去年，可於領息後加速分批回補。
+            </p>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded" style="background: var(--chart-2); color: var(--primary-foreground);">第二段填息</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">12月底 → 1月10日</span>
+            </div>
+            <div class="text-sm font-bold">全年自結 EPS 開獎行情</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              12 月底外資結帳賣壓提供低接機會；隔年 1/10 自結全年 EPS 出爐，獲利成長股常提前起漲。
+            </p>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded" style="background: var(--chart-3); color: var(--primary-foreground);">第三段填息</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">3–4月董事會 → 除息前</span>
+            </div>
+            <div class="text-sm font-bold">董事會公布股利末升段</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              董事會拍板配息與配股後進入除權息前最後波段，建議提前於 9 月至隔年 4 月底分批完成佈局。
+            </p>
+          </div>
+        </div>
+
+        <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- DCA Calculator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="border-b border-[var(--border)] pb-3">
+          <h3 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span>「不定期不定額」逢跌買進計算機</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            公式：<strong class="text-[var(--foreground)]">當日建議買進金額 ＝ 剩餘閒錢或股息 ÷ 剩餘佈局交易日</strong>（見綠買進、見紅看戲）。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">目前手邊可用閒錢＋股息（元）</span>
+            <input id="dca-cash" type="number" step="10000" min="0" value="300000"
+              class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">佈局目標截止（剩餘交易日）</span>
+            <select id="dca-horizon" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm">
+              <option value="20">到 1 月初自結公布（約 20 交易日）</option>
+              <option value="85" selected>到隔年 4 月底董事會（約 85 交易日）</option>
+              <option value="160">到隔年 8 月除權息前（約 160 交易日）</option>
+              <option value="180">到隔年 9 月領息日（約 180 交易日）</option>
+              <option value="custom">自訂交易天數</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">剩餘交易日數（天）</span>
+            <input id="dca-days" type="number" step="1" min="1" max="300" value="85"
+              class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-sm" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">見綠下跌・單日建議買進金額</div>
+            <div id="dca-daily-amt" class="text-2xl font-bold font-mono tabular-nums text-[var(--primary)] mt-1">--</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">上漲日跳過，次日以剩餘現金重算</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">以現價換算・單日約買進股數</div>
+            <div id="dca-daily-shares" class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)] mt-1">--</div>
+            <div id="dca-daily-note" class="text-xs text-[var(--muted-foreground)] mt-0.5">--</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">全數佈局完・預估新增年股息</div>
+            <div id="dca-added-div" class="text-2xl font-bold font-mono tabular-nums text-[var(--success)] mt-1">--</div>
+            <div id="dca-added-shares" class="text-xs text-[var(--muted-foreground)] mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 個股歷史實證與書中精華 ==================== -->
+    <section id="tab-reference" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 歷年 EPS、配息、配股與殖利率實證</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            點擊任一年度的「套用配發率」可直接帶入該年度現金配發率與股票股利進行試算。
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2.5 px-2">盈餘年度</th>
+                <th class="text-left py-2.5 px-2">發放年度</th>
+                <th class="text-right py-2.5 px-2">全年 EPS</th>
+                <th class="text-right py-2.5 px-2">現金股利</th>
+                <th class="text-right py-2.5 px-2">股票股利</th>
+                <th class="text-right py-2.5 px-2">現金配發率</th>
+                <th class="text-right py-2.5 px-2">現金殖利率</th>
+                <th class="text-right py-2.5 px-2">操作</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <h3 class="text-sm sm:text-base font-bold">《股息Cover我每一天》pp.049–087 套用財政部預算書金融股實戰心法</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5">
+            <div class="font-bold text-sm text-[var(--foreground)]">為何只收錄財政部預算書上披露的 7 檔金融股？</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+              <li><strong class="text-[var(--foreground)]">唯一能用預算書回推</strong>：116 年度財政部單位預算書「投資股息紅利」共列 8 家上市公司，扣除資訊股關貿 (6183) 後，僅此 7 檔上市金融股可直接用「上繳金額 ÷ 持股數」回推地板股利。</li>
+              <li><strong class="text-[var(--foreground)]">雙軌交叉驗證</strong>：9–12 月先看財政部預算書地板，隔年 1/10 自結全年 EPS 出爐再用 EPS×配發率校準，雙軌互補準確率更高。</li>
+            </ul>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-1.5">
+            <div class="font-bold text-sm text-[var(--foreground)]">純現金型 vs. 配股主力型（合庫、彰銀、臺企銀）差異</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+              <li><strong class="text-[var(--foreground)]">兆豐金 / 第一金 / 中再保</strong>：近年以純現金為主，直接套用書中「現金殖利率反推合理價」即可。</li>
+              <li><strong class="text-[var(--foreground)]">華南金 / 合庫金 / 彰銀 / 臺企銀</strong>：預算書僅列「現金股利」部分！尤其臺企銀以股票股利為主（現金 0.30、配股 0.70），估價務必看「<strong>含配股還原</strong>」才不會誤判為低息。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-6 space-y-1">
+      <div>本系統依大俠武林《股息Cover我每一天》pp.049–087 邏輯與 116 年度財政部單位預算案／2026 年公開財報建構，所有調整均自動儲存於本機瀏覽器。</div>
+      <div>僅供投資研究與個人試算參考，實際股利以各公司董事會及股東會決議為準。</div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gov_bank_dividend_full_v1';
+
+    // Strictly ONLY the 7 listed TWSE financial/insurance stocks disclosed in the MOF Unit Budget Book
+    const DEFAULT_STOCKS = {
+      '2886': {
+        code: '2886', name: '兆豐金', fullName: '兆豐金融控股',
+        category: '公股金控・純現金息',
+        price: 44.75,
+        mofBudgetK: 2128000, mofShares: 1216422727,
+        months: 11, cumEps: 2.40, prevCumEps: 2.16,
+        defaultPayout: 70.0, defaultStockDiv: 0.00,
+        avgYield3Y: 3.64,
+        defaultAvgCost: 35.0,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列兆豐金上繳 21.28 億元，依財政部持股 12.1642 億股推算約 1.75 元。',
+        policyNote: '法說會定調近三年配發率約 7 成，未來原則維持 7 成並以現金股利為主。',
+        exMonthNote: '每年約 4 月底董事會公布股利、8 月中除息、9 月初領息。',
+        quickPayouts: [
+          { label: '近3年均 68.5%', val: 68.5 },
+          { label: '法說原則 70%', val: 70.0 },
+          { label: '去年 74.2%', val: 74.2 },
+          { label: '書中 80%', val: 80.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 2.36, cash: 1.75, stock: 0.00, payout: 74.15, yieldPct: 3.59 },
+          { earnYear: 2024, payYear: 2025, eps: 2.35, cash: 1.60, stock: 0.00, payout: 68.09, yieldPct: 3.72 },
+          { earnYear: 2023, payYear: 2024, eps: 2.37, cash: 1.50, stock: 0.30, payout: 63.29, yieldPct: 3.61 },
+          { earnYear: 2022, payYear: 2023, eps: 1.32, cash: 1.24, stock: 0.08, payout: 93.94, yieldPct: 3.10 },
+          { earnYear: 2021, payYear: 2022, eps: 1.89, cash: 1.40, stock: 0.25, payout: 74.07, yieldPct: 3.76 },
+          { earnYear: 2020, payYear: 2021, eps: 1.84, cash: 1.58, stock: 0.00, payout: 85.87, yieldPct: 4.78 }
+        ]
+      },
+      '2892': {
+        code: '2892', name: '第一金', fullName: '第一金融控股',
+        category: '公股金控・轉純現金',
+        price: 34.30,
+        mofBudgetK: 2147000, mofShares: 1651538462,
+        months: 11, cumEps: 2.04, prevCumEps: 1.78,
+        defaultPayout: 68.0, defaultStockDiv: 0.00,
+        avgYield3Y: 3.27,
+        defaultAvgCost: 27.0,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列第一金上繳 21.47 億元（次高），依財政部持股推算約 1.30 元。',
+        policyNote: '法說會明言資本已達標，未來配發率維持 6 成以上且改以全現金為主，避免稀釋 EPS。',
+        exMonthNote: '每年約 4 月底董事會公布股利、8 月中除息、9 月領息。',
+        quickPayouts: [
+          { label: '原則底線 60%', val: 60.0 },
+          { label: '保守 65%', val: 65.0 },
+          { label: '去年 69.5%', val: 69.5 },
+          { label: '樂觀 72%', val: 72.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 1.87, cash: 1.30, stock: 0.00, payout: 69.52, yieldPct: 3.72 },
+          { earnYear: 2024, payYear: 2025, eps: 1.81, cash: 0.95, stock: 0.25, payout: 52.49, yieldPct: 3.09 },
+          { earnYear: 2023, payYear: 2024, eps: 1.65, cash: 0.85, stock: 0.30, payout: 51.52, yieldPct: 3.01 },
+          { earnYear: 2022, payYear: 2023, eps: 1.56, cash: 0.80, stock: 0.30, payout: 51.28, yieldPct: 2.74 },
+          { earnYear: 2021, payYear: 2022, eps: 1.52, cash: 1.00, stock: 0.20, payout: 65.79, yieldPct: 3.70 }
+        ]
+      },
+      '2880': {
+        code: '2880', name: '華南金', fullName: '華南金融控股',
+        category: '公股金控・現金＋微配股',
+        price: 37.00,
+        mofBudgetK: 322000, mofShares: 236764706,
+        months: 11, cumEps: 2.14, prevCumEps: 1.74,
+        defaultPayout: 71.0, defaultStockDiv: 0.10,
+        avgYield3Y: 4.10,
+        defaultAvgCost: 26.0,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列華南金上繳 3.22 億元（財政部直接持股較少、台銀亦持股），推算每股現金約 1.36 元。',
+        policyNote: '前 11 月獲利年增 22.98% 居公股之冠！政策以現金股利為主（約 7 成）搭配小額 0.10 元股票股利。',
+        exMonthNote: '每年約 4 月底公布股利、8 月中除權息、8 月底至 9 月初發放。',
+        quickPayouts: [
+          { label: '保守 65%', val: 65.0 },
+          { label: '去年 71.1%', val: 71.1 },
+          { label: '近3年均 73.8%', val: 73.8 },
+          { label: '積極 76%', val: 76.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 1.90, cash: 1.35, stock: 0.10, payout: 71.05, yieldPct: 3.35 },
+          { earnYear: 2024, payYear: 2025, eps: 1.68, cash: 1.25, stock: 0.10, payout: 74.40, yieldPct: 4.35 },
+          { earnYear: 2023, payYear: 2024, eps: 1.58, cash: 1.20, stock: 0.10, payout: 75.95, yieldPct: 4.60 },
+          { earnYear: 2022, payYear: 2023, eps: 1.27, cash: 0.59, stock: 0.00, payout: 46.46, yieldPct: 2.68 },
+          { earnYear: 2021, payYear: 2022, eps: 1.30, cash: 0.78, stock: 0.34, payout: 60.00, yieldPct: 3.32 }
+        ]
+      },
+      '5880': {
+        code: '5880', name: '合庫金', fullName: '合作金庫金控',
+        category: '公股金控・現金＋配股',
+        price: 24.90,
+        mofBudgetK: 3351430, mofShares: 4087109756,
+        months: 11, cumEps: 1.40, prevCumEps: 1.19,
+        defaultPayout: 58.5, defaultStockDiv: 0.25,
+        avgYield3Y: 2.84,
+        defaultAvgCost: 23.0,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列合庫金上繳 33.51 億元（公股金融繳庫第一名！），推算每股現金約 0.82 元。',
+        policyNote: '近三年合計配發率維持 8 成左右，現金與股票並行（建議開啟「含配股還原」看真實總殖利率）。',
+        exMonthNote: '每年約 4 月底公布股利、8 月除權息、9 月發放。',
+        quickPayouts: [
+          { label: '近3年均 56.6%', val: 56.6 },
+          { label: '去年 58.8%', val: 58.8 },
+          { label: '積極 62%', val: 62.0 },
+          { label: '全現金假設 75%', val: 75.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 1.36, cash: 0.80, stock: 0.25, payout: 58.82, yieldPct: 3.21 },
+          { earnYear: 2024, payYear: 2025, eps: 1.26, cash: 0.70, stock: 0.30, payout: 55.56, yieldPct: 2.82 },
+          { earnYear: 2023, payYear: 2024, eps: 1.17, cash: 0.65, stock: 0.35, payout: 55.56, yieldPct: 2.50 },
+          { earnYear: 2022, payYear: 2023, eps: 1.45, cash: 0.50, stock: 0.50, payout: 34.48, yieldPct: 1.85 },
+          { earnYear: 2021, payYear: 2022, eps: 1.47, cash: 1.00, stock: 0.30, payout: 68.03, yieldPct: 3.72 }
+        ]
+      },
+      '2801': {
+        code: '2801', name: '彰銀', fullName: '彰化商業銀行',
+        category: '公股銀行・現金＋配股',
+        price: 23.70,
+        mofBudgetK: 1176000, mofShares: 1434146341,
+        months: 11, cumEps: 1.70, prevCumEps: 1.40,
+        defaultPayout: 53.0, defaultStockDiv: 0.25,
+        avgYield3Y: 3.03,
+        defaultAvgCost: 18.5,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列彰銀上繳 11.76 億元（年增 4.59 億），依財政部持股推算每股現金約 0.82 元。',
+        policyNote: '2026 前 11 月獲利首度突破 200 億大關（年增 21.5%）！近年逐步提高現金比重並搭配 0.25 元股票股利。',
+        exMonthNote: '每年約 4 月董事會公布股利、8 月初除權息、8 月底發放。',
+        quickPayouts: [
+          { label: '近3年均 44.6%', val: 44.6 },
+          { label: '去年 53.0%', val: 53.0 },
+          { label: '提高現金 58%', val: 58.0 },
+          { label: '樂觀 62%', val: 62.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 1.51, cash: 0.80, stock: 0.25, payout: 52.98, yieldPct: 3.38 },
+          { earnYear: 2024, payYear: 2025, eps: 1.33, cash: 0.50, stock: 0.50, payout: 37.59, yieldPct: 2.65 },
+          { earnYear: 2023, payYear: 2024, eps: 1.27, cash: 0.55, stock: 0.32, payout: 43.31, yieldPct: 3.05 },
+          { earnYear: 2022, payYear: 2023, eps: 1.04, cash: 0.55, stock: 0.25, payout: 52.88, yieldPct: 3.07 },
+          { earnYear: 2021, payYear: 2022, eps: 0.84, cash: 0.50, stock: 0.10, payout: 59.52, yieldPct: 2.86 }
+        ]
+      },
+      '2834': {
+        code: '2834', name: '臺企銀', fullName: '臺灣中小企業銀行',
+        category: '公股銀行・高配股複利型',
+        price: 15.65,
+        mofBudgetK: 64000, mofShares: 213333333,
+        months: 11, cumEps: 1.27, prevCumEps: 1.11,
+        defaultPayout: 24.0, defaultStockDiv: 0.70,
+        avgYield3Y: 1.50,
+        defaultAvgCost: 13.5,
+        lots: 10, odd: 0,
+        mofNote: '116年度預算案編列臺企銀上繳 0.64 億元，推算每股現金約 0.30 元（臺企銀以配股為主，現金比重較低）。',
+        policyNote: '法說會定調「股票股利為主、適度搭配現金」，總殖利率（含 0.70 元配股）高達 8% 以上，適合小資快速養張數！',
+        exMonthNote: '每年約 4 月公布股利、8 月初除權息、9 月初發放。',
+        quickPayouts: [
+          { label: '保守 18%', val: 18.0 },
+          { label: '去年 23.8%', val: 23.8 },
+          { label: '提高現金 30%', val: 30.0 },
+          { label: '積極 35%', val: 35.0 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 1.26, cash: 0.30, stock: 0.70, payout: 23.81, yieldPct: 1.92 },
+          { earnYear: 2024, payYear: 2025, eps: 1.23, cash: 0.20, stock: 0.60, payout: 16.26, yieldPct: 1.31 },
+          { earnYear: 2023, payYear: 2024, eps: 1.29, cash: 0.20, stock: 1.15, payout: 15.50, yieldPct: 1.26 },
+          { earnYear: 2022, payYear: 2023, eps: 1.26, cash: 0.10, stock: 0.24, payout: 7.94, yieldPct: 0.73 },
+          { earnYear: 2021, payYear: 2022, eps: 0.66, cash: 0.10, stock: 0.37, payout: 15.15, yieldPct: 0.82 }
+        ]
+      },
+      '2851': {
+        code: '2851', name: '中再保', fullName: '中央再保險',
+        category: '公股再保險・高息純現金',
+        price: 44.20,
+        mofBudgetK: 164965, mofShares: 74984000,
+        months: 9, cumEps: 8.76, prevCumEps: 2.85,
+        defaultPayout: 40.0, defaultStockDiv: 0.00,
+        avgYield3Y: 6.18,
+        defaultAvgCost: 30.0,
+        lots: 10, odd: 0,
+        mofNote: '中再保實列於 116 年度財政部預算書（財政部 115/11 持股 74,984 張，推算基準約 2.20 元）；因非金控採季報公告，2026 前 3 季 EPS 達 8.76 元。',
+        policyNote: '近三年配發率約 54%–60% 全發現金；2026 受股市實現利益大賺，預設保守 40% 配發率（亦可調高至 50–60% 試算）。',
+        exMonthNote: '非金控時程較早：每年約 3 月中公布股利、6 月底除息、7 月中發放現金股利。',
+        quickPayouts: [
+          { label: '保守 35%', val: 35.0 },
+          { label: '謹慎 40%', val: 40.0 },
+          { label: '常態 55%', val: 55.0 },
+          { label: '去年 60.1%', val: 60.1 }
+        ],
+        history: [
+          { earnYear: 2025, payYear: 2026, eps: 3.66, cash: 2.20, stock: 0.00, payout: 60.11, yieldPct: 5.92 },
+          { earnYear: 2024, payYear: 2025, eps: 3.14, cash: 1.90, stock: 0.00, payout: 60.51, yieldPct: 7.51 },
+          { earnYear: 2023, payYear: 2024, eps: 2.61, cash: 1.40, stock: 0.00, payout: 53.64, yieldPct: 5.10 },
+          { earnYear: 2021, payYear: 2022, eps: 3.50, cash: 1.80, stock: 0.00, payout: 51.43, yieldPct: 6.23 },
+          { earnYear: 2020, payYear: 2021, eps: 2.57, cash: 1.30, stock: 0.00, payout: 50.58, yieldPct: 4.33 }
+        ]
+      }
+    };
+
+    const STOCK_ORDER = ['2886', '2892', '2880', '5880', '2801', '2834', '2851'];
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function loadStocks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STOCKS);
+        const parsed = JSON.parse(raw);
+        const merged = clone(DEFAULT_STOCKS);
+        STOCK_ORDER.forEach(k => {
+          if (parsed[k]) {
+            ['price', 'mofBudgetK', 'mofShares', 'months', 'cumEps', 'prevCumEps', 'defaultPayout', 'defaultStockDiv', 'defaultAvgCost', 'lots', 'odd'].forEach(f => {
+              if (parsed[k][f] !== undefined && isFinite(parsed[k][f])) merged[k][f] = parsed[k][f];
+            });
+          }
+        });
+        return merged;
+      } catch {
+        return clone(DEFAULT_STOCKS);
+      }
+    }
+
+    function saveStocks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(STOCKS));
+        const el = $('save-indicator');
+        el.textContent = '已自動保存';
+        setTimeout(() => { el.textContent = '本機同步'; }, 1000);
+      } catch {}
+    }
+
+    let STOCKS = loadStocks();
+
+    const CALENDAR_MONTHS = [
+      { m: 1, stage: 2, tag: '第二段行情', title: '1/10 全年自結 EPS 出爐', desc: '公股 4 金 2 銀去年全年自結獲利揭曉。若累計 EPS 勝去年，常於 1 月初提前起漲。' },
+      { m: 2, stage: 2, tag: '佈局追蹤', title: '1月新年度自結公布', desc: '2/10 公布新年度首月獲利；檢視開年營運是否延續成長動能。' },
+      { m: 3, stage: 2, tag: '年報＆再保公布', title: '3月底年報（中再保公布股利）', desc: '正式合併財報出爐；中再保 (2851) 通常在 3 月中即率先公布現金股利！' },
+      { m: 4, stage: 3, tag: '第三段行情', title: '4月底 4金2銀董事會公布股利', desc: '正式拍板現金與股票股利，進入除權息前末升段；穩健分批佈局至此告一段落。' },
+      { m: 5, stage: 3, tag: '除息前暖身', title: '5月中 Q1 季報公布', desc: '股價多處於除權息前高檔區，大俠原則：漲看戲、等待除權息或恐慌拉回。' },
+      { m: 6, stage: 3, tag: '股東會旺月', title: '6月股東會（中再保月底除息）', desc: '各家股東會正式通過股利案；中再保多於 6 月底除息。' },
+      { m: 7, stage: 3, tag: '獲利旺月', title: '上市櫃除息・子公司股息入帳', desc: '7 月銀行與金控轉投資股息大量入帳，常是單月獲利高峰；中再保領息。' },
+      { m: 8, stage: 1, tag: '公股除權息', title: '8月上中旬 4金2銀除權息', desc: '4 金 2 銀集中除權息！除息後若有貼息賣壓，是微笑曲線最甜起跑點。' },
+      { m: 9, stage: 1, tag: '第一段行情', title: '9月初現金股利入帳・預算書送審', desc: '股息入帳忠實戶回買！同時行政院送出明年度財政部預算書，可開始偷看明年地板息。' },
+      { m: 10, stage: 1, tag: '預算書檢視', title: '前 9 月自結・預算書細部比對', desc: '對照預算書上繳金額與前 9 月獲利達成率，篩出股利具上修潛力的官股。' },
+      { m: 11, stage: 1, tag: '法說定調', title: '11月中下旬 Q3 法說會', desc: '各公股金控與銀行法說會集中登場，總經理多會釋出明年配發率與現金/股票比例原則。' },
+      { m: 12, stage: 2, tag: '卡位良機', title: '預算書定案・外資結帳賣壓', desc: '12 月底外資放假結帳常現壓回；若前 11 月 EPS 創高，逢低承接卡位 1 月自結行情！' }
+    ];
+
+    const state = {
+      stockKey: '2886',
+      adopt: 'eps',
+      valMode: 'cash',
+      calMonth: 12
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtNum(n, dec = 2) {
+      if (!isFinite(n)) return '--';
+      return n.toLocaleString('zh-TW', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtInt(n) {
+      if (!isFinite(n)) return '--';
+      return Math.round(n).toLocaleString('zh-TW');
+    }
+
+    function calcStockSummary(s) {
+      const mofDiv = (s.mofBudgetK * 1000) / Math.max(1, s.mofShares);
+      const annEps = (s.cumEps / Math.max(1, s.months)) * 12;
+      const epsDiv = annEps * (s.defaultPayout / 100);
+      const avgDiv = (mofDiv + epsDiv) / 2;
+      const adoptedCash = state.adopt === 'mof' ? mofDiv : (state.adopt === 'avg' ? avgDiv : epsDiv);
+      const stockDiv = s.defaultStockDiv;
+      const exRef = (s.price - adoptedCash) / (1 + stockDiv / 10);
+      const stockValPerShare = (stockDiv / 10) * Math.max(0, exRef);
+      const cashYield = (adoptedCash / s.price) * 100;
+      const stockYield = (stockValPerShare / s.price) * 100;
+      const totalYield = cashYield + stockYield;
+      const yoy = s.prevCumEps > 0 ? ((s.cumEps - s.prevCumEps) / s.prevCumEps) * 100 : 0;
+      return { mofDiv, annEps, epsDiv, adoptedCash, stockDiv, cashYield, stockYield, totalYield, yoy, beat: s.cumEps > s.prevCumEps };
+    }
+
+    function renderCompareDashboard() {
+      const list = STOCK_ORDER.map(k => ({ key: k, s: STOCKS[k], m: calcStockSummary(STOCKS[k]) }));
+      const totalBudgetYi = list.reduce((sum, x) => sum + x.s.mofBudgetK / 100000, 0);
+      $('compare-total-mof').textContent = `7 檔預算現金股利合計：${fmtNum(totalBudgetYi, 2)} 億元`;
+
+      $('compare-tbody').innerHTML = list.map(({ key, s, m }) => {
+        const isSelected = key === state.stockKey;
+        const rowBg = isSelected ? 'background: color-mix(in srgb, var(--primary) 10%, transparent);' : '';
+        const sigText = m.beat ? '1月初起漲' : '4月底起漲';
+        const sigColor = m.beat ? 'var(--success)' : 'var(--warning)';
+        return `
+          <tr class="hover:opacity-90 cursor-pointer" style="${rowBg}" data-pick-stock="${key}">
+            <td class="py-2.5 px-2 font-sans">
+              <div class="font-bold text-[var(--foreground)]">${s.code} ${s.name}${isSelected ? ' <span class="text-[var(--primary)]">★</span>' : ''}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${s.category}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold">${fmtNum(s.price, 2)}</td>
+            <td class="py-2.5 px-2 text-right">
+              <div>${fmtNum(s.cumEps, 2)} <span class="text-[var(--muted-foreground)]">(${s.months}M)</span></div>
+              <div style="color:${m.beat ? 'var(--success)' : 'var(--warning)'};">${m.yoy >= 0 ? '+' : ''}${fmtNum(m.yoy, 1)}%</div>
+            </td>
+            <td class="py-2.5 px-2 text-right" style="color: var(--chart-2); font-weight:700;">${fmtNum(m.mofDiv, 2)}</td>
+            <td class="py-2.5 px-2 text-right text-[var(--primary)] font-bold">${fmtNum(m.epsDiv, 2)}</td>
+            <td class="py-2.5 px-2 text-right" style="color: ${m.stockDiv > 0 ? 'var(--chart-3)' : 'var(--muted-foreground)'};">${m.stockDiv > 0 ? fmtNum(m.stockDiv, 2) : '—'}</td>
+            <td class="py-2.5 px-2 text-right font-bold">${fmtNum(m.cashYield, 2)}%</td>
+            <td class="py-2.5 px-2 text-right font-bold" style="color: var(--success);">${fmtNum(m.totalYield, 2)}%</td>
+            <td class="py-2.5 px-2 text-center font-sans">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold" style="background: color-mix(in srgb, ${sigColor} 16%, transparent); color:${sigColor};">${sigText}</span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-sans">
+              <button type="button" data-open-stock="${key}" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium cursor-pointer hover:opacity-80">
+                深入試算
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-pick-stock]').forEach(tr => {
+        tr.addEventListener('click', (e) => {
+          const k = tr.getAttribute('data-pick-stock');
+          selectStock(k);
+          if (e.target.closest('[data-open-stock]')) switchTab('estimate');
+        });
+      });
+
+      const maxY = Math.max(8.5, ...list.map(x => x.m.totalYield)) * 1.15;
+      const w = 720, rowH = 38, padL = 112, padR = 104, padT = 16, padB = 14;
+      const h = padT + list.length * rowH + padB;
+      const cw = w - padL - padR;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[500px] h-auto" role="img" aria-label="7檔預算書金融股預估殖利率比較圖">`;
+      for (let g = 0; g <= 4; g++) {
+        const gv = (maxY / 4) * g;
+        const gx = padL + (gv / maxY) * cw;
+        svg += `<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${h - padB}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>`;
+      }
+      const x4 = padL + (4 / maxY) * cw;
+      svg += `<line x1="${x4.toFixed(1)}" y1="${padT}" x2="${x4.toFixed(1)}" y2="${h - padB}" stroke="var(--warning)" stroke-dasharray="4,3" stroke-width="1.5"/>`;
+      svg += `<text x="${x4.toFixed(1)}" y="11" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700" font-family="monospace">4%線</text>`;
+
+      list.forEach(({ s, m }, i) => {
+        const y = padT + i * rowH;
+        const wCash = Math.max(2, (m.cashYield / maxY) * cw);
+        const wStock = Math.max(0, (m.stockYield / maxY) * cw);
+        svg += `<g class="cursor-pointer" data-bar-pick="${s.code}">`;
+        svg += `<text x="${padL - 10}" y="${y + 22}" text-anchor="end" fill="${s.code === state.stockKey ? 'var(--primary)' : 'var(--foreground)'}" font-size="12" font-weight="${s.code === state.stockKey ? '700' : '500'}">${s.code} ${s.name}</text>`;
+        svg += `<rect x="${padL}" y="${y + 8}" width="${wCash.toFixed(1)}" height="20" rx="4" fill="var(--chart-1)" opacity="0.88"/>`;
+        if (wStock > 0.5) svg += `<rect x="${(padL + wCash).toFixed(1)}" y="${y + 8}" width="${wStock.toFixed(1)}" height="20" rx="4" fill="var(--chart-3)" opacity="0.88"/>`;
+        svg += `<text x="${(padL + wCash + wStock + 8).toFixed(1)}" y="${y + 22}" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="700" font-family="monospace">${fmtNum(m.totalYield, 2)}%${m.stockDiv > 0 ? ' (含股)' : ''}</text>`;
+        svg += `</g>`;
+      });
+      svg += `</svg>`;
+      $('compare-yield-chart').innerHTML = svg;
+      $('compare-yield-chart').querySelectorAll('[data-bar-pick]').forEach(g => {
+        g.addEventListener('click', () => selectStock(g.getAttribute('data-bar-pick')));
+      });
+    }
+
+    function selectStock(key) {
+      const s = STOCKS[key];
+      if (!s) return;
+      state.stockKey = key;
+
+      $('stock-select').value = key;
+      $('hdr-code-badge').textContent = `${s.code}.TW`;
+      $('hdr-type-badge').textContent = s.category;
+      $('hdr-price-name').textContent = s.name;
+      document.querySelectorAll('.active-stock-name').forEach(el => { el.textContent = `${s.name} (${s.code})`; });
+
+      $('global-price').value = s.price.toFixed(2);
+      $('mof-budget-k').value = s.mofBudgetK;
+      $('mof-shares').value = s.mofShares;
+      $('eps-months').value = String(s.months);
+      $('cum-eps').value = s.cumEps.toFixed(2);
+      $('prev-cum-eps').value = s.prevCumEps.toFixed(2);
+      $('payout-slider').value = s.defaultPayout;
+      $('stock-div-input').value = s.defaultStockDiv.toFixed(2);
+      $('avg-cost').value = s.defaultAvgCost.toFixed(1);
+      $('hold-lots').value = s.lots;
+      $('hold-odd').value = s.odd;
+      $('mof-stock-note').textContent = s.mofNote;
+      $('cal-stock-tip').textContent = `${s.name} 時程重點：${s.exMonthNote} ${s.policyNote}`;
+
+      const minP = Math.max(5, Math.floor(s.price * 0.45));
+      const maxP = Math.ceil(s.price * 1.65);
+      $('val-price-slider').min = minP;
+      $('val-price-slider').max = maxP;
+      $('avg-cost-slider').min = minP;
+      $('avg-cost-slider').max = maxP;
+
+      state.valMode = s.defaultStockDiv >= 0.25 ? 'total' : 'cash';
+      document.querySelectorAll('.valmode-btn').forEach(b => {
+        const isActive = b.getAttribute('data-valmode') === state.valMode;
+        b.style.background = isActive ? 'var(--primary)' : 'transparent';
+        b.style.color = isActive ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+
+      $('payout-quick-btns').innerHTML = s.quickPayouts.map(q => `
+        <button type="button" data-payout="${q.val}" class="payout-quick px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer text-xs">${q.label}</button>
+      `).join('');
+      document.querySelectorAll('.payout-quick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('payout-slider').value = btn.getAttribute('data-payout');
+          persistActiveInputs();
+          updateAll();
+        });
+      });
+
+      renderHistoryTable();
+      updateAll();
+    }
+
+    function getInputs() {
+      return {
+        price: Math.max(0.1, parseFloat($('global-price').value) || 30),
+        mofBudgetK: Math.max(0, parseFloat($('mof-budget-k').value) || 0),
+        mofShares: Math.max(1, parseFloat($('mof-shares').value) || 1),
+        months: Math.min(12, Math.max(1, parseInt($('eps-months').value, 10) || 11)),
+        cumEps: Math.max(0, parseFloat($('cum-eps').value) || 0),
+        prevCumEps: Math.max(0, parseFloat($('prev-cum-eps').value) || 0),
+        payout: Math.min(120, Math.max(0, parseFloat($('payout-slider').value) || 65)),
+        stockDiv: Math.max(0, parseFloat($('stock-div-input').value) || 0),
+        lots: Math.max(0, parseInt($('hold-lots').value, 10) || 0),
+        odd: Math.min(999, Math.max(0, parseInt($('hold-odd').value, 10) || 0)),
+        avgCost: Math.max(0.1, parseFloat($('avg-cost').value) || 25),
+        reinvestPct: Math.min(100, Math.max(0, parseFloat($('reinvest-slider').value) || 50)),
+        monthlyExtra: Math.max(0, parseFloat($('monthly-extra').value) || 0),
+        divGrowth: parseFloat($('div-growth').value) || 0,
+        dcaCash: Math.max(0, parseFloat($('dca-cash').value) || 0),
+        dcaDays: Math.max(1, parseInt($('dca-days').value, 10) || 85),
+        customDiv: Math.max(0, parseFloat($('custom-div-input').value) || 1.5)
+      };
+    }
+
+    function persistActiveInputs() {
+      const s = STOCKS[state.stockKey];
+      const inp = getInputs();
+      s.price = inp.price;
+      s.mofBudgetK = inp.mofBudgetK;
+      s.mofShares = inp.mofShares;
+      s.months = inp.months;
+      s.cumEps = inp.cumEps;
+      s.prevCumEps = inp.prevCumEps;
+      s.defaultPayout = inp.payout;
+      s.defaultStockDiv = inp.stockDiv;
+      s.defaultAvgCost = inp.avgCost;
+      s.lots = inp.lots;
+      s.odd = inp.odd;
+      saveStocks();
+    }
+
+    function compute(inp) {
+      const mofDiv = (inp.mofBudgetK * 1000) / inp.mofShares;
+      const estAnnualEps = (inp.cumEps / inp.months) * 12;
+      const epsDiv = estAnnualEps * (inp.payout / 100);
+      const avgDiv = (mofDiv + epsDiv) / 2;
+
+      let adoptedCash = epsDiv;
+      let adoptLabel = 'EPS法';
+      if (state.adopt === 'mof') { adoptedCash = mofDiv; adoptLabel = '財政部法'; }
+      else if (state.adopt === 'avg') { adoptedCash = avgDiv; adoptLabel = '雙軌平均'; }
+      else if (state.adopt === 'custom') { adoptedCash = inp.customDiv; adoptLabel = '自訂'; }
+
+      const stockDiv = inp.stockDiv;
+      const exRefPrice = (inp.price - adoptedCash) / (1 + stockDiv / 10);
+      const stockValPerShare = (stockDiv / 10) * Math.max(0, exRefPrice);
+      const effectiveDivPerShare = adoptedCash + stockValPerShare;
+
+      const curCashYield = (adoptedCash / inp.price) * 100;
+      const curTotalYield = (effectiveDivPerShare / inp.price) * 100;
+      const costCashYield = (adoptedCash / inp.avgCost) * 100;
+      const costTotalYield = (effectiveDivPerShare / inp.avgCost) * 100;
+
+      const epsBeat = inp.prevCumEps > 0 ? inp.cumEps > inp.prevCumEps : true;
+      const epsYoY = inp.prevCumEps > 0 ? ((inp.cumEps - inp.prevCumEps) / inp.prevCumEps) * 100 : 0;
+
+      const totalShares = inp.lots * 1000 + inp.odd;
+      const grossDiv = totalShares * adoptedCash;
+      const nhiFee = grossDiv >= 20000 ? Math.round(grossDiv * 0.0211) : 0;
+      const netDiv = Math.max(0, grossDiv - nhiFee);
+      const dailyCover = netDiv / 365;
+      const bonusShares = Math.floor(totalShares * (stockDiv / 10));
+      const bonusValue = bonusShares * Math.max(0, exRefPrice);
+
+      const adjPersonalCost = inp.avgCost / (1 + stockDiv / 10);
+      const personalFillGap = exRefPrice - adjPersonalCost;
+      const isPersonalFilled = personalFillGap >= 0;
+
+      return {
+        mofDiv, estAnnualEps, epsDiv, avgDiv, adoptedCash, adoptLabel, stockDiv,
+        exRefPrice, stockValPerShare, effectiveDivPerShare,
+        curCashYield, curTotalYield, costCashYield, costTotalYield,
+        epsBeat, epsYoY, totalShares, grossDiv, nhiFee, netDiv, dailyCover,
+        bonusShares, bonusValue, adjPersonalCost, personalFillGap, isPersonalFilled
+      };
+    }
+
+    function renderDivCompareChart(res, inp) {
+      const s = STOCKS[state.stockKey];
+      const lastCash = s.history.length ? s.history[0].cash : res.mofDiv;
+      const pLow = Math.max(10, inp.payout - 6);
+      const pHigh = Math.min(95, inp.payout + 6);
+      const bars = [
+        { label: '財政部預算書(地板)', val: res.mofDiv, color: 'var(--chart-2)' },
+        { label: `保守 (${pLow.toFixed(0)}% 配發率)`, val: res.estAnnualEps * (pLow / 100), color: 'var(--chart-4)' },
+        { label: `目前設定 (${inp.payout.toFixed(1)}%)`, val: res.epsDiv, color: 'var(--chart-1)' },
+        { label: `樂觀 (${pHigh.toFixed(0)}% 配發率)`, val: res.estAnnualEps * (pHigh / 100), color: 'var(--chart-3)' },
+        { label: '去年度實配現金', val: lastCash, color: 'var(--muted-foreground)' }
+      ];
+      const maxVal = Math.max(0.5, ...bars.map(b => b.val)) * 1.18;
+      const w = 680, rowH = 38, padL = 152, padR = 76, padT = 10, padB = 14;
+      const h = padT + bars.length * rowH + padB;
+      const chartW = w - padL - padR;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[460px] h-auto" role="img" aria-label="明年現金股利多情境對照圖">`;
+      for (let g = 0; g <= 4; g++) {
+        const gx = padL + (g / 4) * chartW;
+        svg += `<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${h - padB}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>`;
+      }
+      bars.forEach((b, i) => {
+        const y = padT + i * rowH;
+        const bw = Math.max(2, (b.val / maxVal) * chartW);
+        svg += `
+          <text x="${padL - 10}" y="${y + 22}" text-anchor="end" fill="var(--foreground)" font-size="12" font-weight="${i === 2 ? '700' : '500'}">${b.label}</text>
+          <rect x="${padL}" y="${y + 8}" width="${bw.toFixed(1)}" height="20" rx="5" fill="${b.color}" opacity="${i === 4 ? '0.55' : '0.9'}"/>
+          <text x="${(padL + bw + 8).toFixed(1)}" y="${y + 22}" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="700" font-family="monospace">${fmtNum(b.val, 2)} 元</text>
+        `;
+      });
+      svg += `</svg>`;
+      $('div-compare-chart').innerHTML = svg;
+    }
+
+    function solvePriceForTotalYield(cash, stockDiv, targetYieldPct) {
+      const y = targetYieldPct / 100;
+      const r = stockDiv / 10;
+      const denom = y * (1 + r) - r;
+      if (denom <= 0.002) return null;
+      return cash / denom;
+    }
+
+    function renderValuation(res, inp) {
+      const s = STOCKS[state.stockKey];
+      const useTotal = state.valMode === 'total' && inp.stockDiv > 0;
+      const cash = res.adoptedCash;
+
+      $('val-formula-desc').innerHTML = useTotal
+        ? `含配股還原模式：現金 <strong>${fmtNum(cash, 2)}</strong> 元 ＋ 股票 <strong>${fmtNum(inp.stockDiv, 2)}</strong> 元（配股率 ${(inp.stockDiv * 10).toFixed(1)}%），以除權息還原總殖利率反推合理價。`
+        : `純現金模式：目標股價 ＝ 預估現金股利（<strong>${fmtNum(cash, 2)}</strong> 元）÷ 目標現價現金殖利率（近 3 年該股均息率約 ${fmtNum(s.avgYield3Y, 2)}%）。`;
+
+      const targetYields = useTotal
+        ? [
+            { name: '極甜買點', y: 9.0, color: 'var(--success)' },
+            { name: '超值區間', y: 7.5, color: 'var(--chart-2)' },
+            { name: '積極佈局', y: 6.5, color: 'var(--chart-1)' },
+            { name: '合理中軸', y: 5.5, color: 'var(--warning)' },
+            { name: '偏貴警戒', y: 4.5, color: 'var(--error)' }
+          ]
+        : [
+            { name: '股災甜甜價', y: 6.0, color: 'var(--success)' },
+            { name: '書中傳統5%', y: 5.0, color: 'var(--chart-2)' },
+            { name: '積極佈局區', y: 4.5, color: 'var(--chart-1)' },
+            { name: '熱錢新常態', y: 4.0, color: 'var(--warning)' },
+            { name: '該股3年均價', y: Math.max(1.5, s.avgYield3Y), color: 'var(--error)' }
+          ];
+
+      const tiers = targetYields.map(t => {
+        const p = useTotal ? solvePriceForTotalYield(cash, inp.stockDiv, t.y) : (cash / (t.y / 100));
+        return { ...t, price: p };
+      }).filter(t => t.price !== null && isFinite(t.price) && t.price > 0);
+
+      $('price-tier-cards').innerHTML = tiers.map(t => {
+        const diffPct = ((inp.price - t.price) / t.price) * 100;
+        const diffLabel = diffPct <= 0
+          ? `<span style="color: var(--success);">現價低 ${fmtNum(Math.abs(diffPct), 1)}%</span>`
+          : `<span style="color: var(--muted-foreground);">現價高 ${fmtNum(diffPct, 1)}%</span>`;
+        return `
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${t.name}</span>
+              <span class="text-xs font-mono" style="color: ${t.color};">${fmtNum(t.y, t.y % 1 === 0 ? 1 : 2)}%</span>
+            </div>
+            <div class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">${fmtNum(t.price, 2)} <span class="text-xs font-normal text-[var(--muted-foreground)]">元</span></div>
+            <div class="text-xs font-mono tabular-nums">${diffLabel}</div>
+          </div>
+        `;
+      }).join('');
+
+      const allPrices = [...tiers.map(t => t.price), inp.price, inp.avgCost];
+      const minP = Math.min(...allPrices) * 0.88;
+      const maxP = Math.max(...allPrices) * 1.08;
+      const span = Math.max(1, maxP - minP);
+      const w = 720, h = 112, padL = 26, padR = 26;
+      const barW = w - padL - padR;
+      const toX = (p) => padL + Math.min(1, Math.max(0, (p - minP) / span)) * barW;
+
+      const sortedTiers = [...tiers].sort((a, b) => a.price - b.price);
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[500px] h-auto" role="img" aria-label="合理股價光譜條">`;
+      svg += `<rect x="${padL}" y="46" width="${barW}" height="18" rx="6" fill="var(--content)" stroke="var(--border)" stroke-width="1"/>`;
+      sortedTiers.forEach((t, idx) => {
+        const prevX = idx === 0 ? padL : toX(sortedTiers[idx - 1].price);
+        const curTx = toX(t.price);
+        if (curTx > prevX) {
+          svg += `<rect x="${prevX.toFixed(1)}" y="46" width="${(curTx - prevX).toFixed(1)}" height="18" fill="${t.color}" opacity="0.28"/>`;
+        }
+        const yLbl = idx % 2 === 0 ? 84 : 102;
+        svg += `
+          <line x1="${curTx.toFixed(1)}" y1="44" x2="${curTx.toFixed(1)}" y2="68" stroke="var(--foreground)" stroke-width="1.5" opacity="0.6"/>
+          <text x="${curTx.toFixed(1)}" y="${yLbl}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">${fmtNum(t.y, 1)}% (${fmtNum(t.price, 1)})</text>
+        `;
+      });
+
+      const curX = toX(inp.price);
+      const costX = toX(inp.avgCost);
+      svg += `
+        <line x1="${costX.toFixed(1)}" y1="22" x2="${costX.toFixed(1)}" y2="66" stroke="var(--success)" stroke-width="2" stroke-dasharray="3,2"/>
+        <circle cx="${costX.toFixed(1)}" cy="55" r="5" fill="var(--success)"/>
+        <text x="${Math.min(w - 58, Math.max(58, costX)).toFixed(1)}" y="15" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">均價 ${fmtNum(inp.avgCost, 1)}</text>
+      `;
+      const curLblY = Math.abs(curX - costX) < 88 ? 36 : 15;
+      svg += `
+        <line x1="${curX.toFixed(1)}" y1="${curLblY + 4}" x2="${curX.toFixed(1)}" y2="68" stroke="var(--primary)" stroke-width="2.5"/>
+        <circle cx="${curX.toFixed(1)}" cy="55" r="6" fill="var(--primary)" stroke="var(--background)" stroke-width="2"/>
+        <text x="${Math.min(w - 58, Math.max(58, curX)).toFixed(1)}" y="${curLblY}" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">現價 ${fmtNum(inp.price, 1)}</text>
+      `;
+      svg += `</svg>`;
+      $('price-gauge-svg').innerHTML = svg;
+
+      const step = cash >= 1.5 ? 0.15 : (cash >= 0.7 ? 0.08 : 0.05);
+      const divCols = [
+        Math.max(0.05, cash - step * 2),
+        Math.max(0.05, cash - step),
+        cash,
+        cash + step,
+        cash + step * 2
+      ];
+      divCols.forEach((dv, i) => {
+        $(`th-d${i}`).textContent = `${fmtNum(dv, 2)}元${i === 2 ? ' ★' : ''}`;
+      });
+
+      const yieldRows = useTotal
+        ? [
+            { y: 9.0, note: '極甜總息率' },
+            { y: 8.0, note: '超值總息率' },
+            { y: 7.0, note: '積極總息率' },
+            { y: 6.0, note: '穩健總息率' },
+            { y: 5.0, note: '傳統合理區' },
+            { y: 4.5, note: '偏貴總息率' }
+          ]
+        : [
+            { y: 6.0, note: '股災甜甜價' },
+            { y: 5.0, note: '書中傳統合理價' },
+            { y: 4.5, note: '積極佈局區' },
+            { y: 4.0, note: '1-6節 熱錢新常態' },
+            { y: Math.max(1.5, s.avgYield3Y), note: `${s.name}近3年均值` },
+            { y: 3.5, note: '偏貴警戒區' }
+          ];
+
+      $('sensitivity-tbody').innerHTML = yieldRows.map(r => {
+        const cells = divCols.map((dv, ci) => {
+          const tp = useTotal ? solvePriceForTotalYield(dv, inp.stockDiv, r.y) : (dv / (r.y / 100));
+          if (tp === null || !isFinite(tp)) {
+            return `<td class="text-right py-2 px-2.5 text-[var(--muted-foreground)]">—</td>`;
+          }
+          const isCheapOrNear = inp.price <= tp * 1.02;
+          const isAdoptedCol = ci === 2;
+          const bgStyle = isCheapOrNear
+            ? 'background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--foreground);'
+            : (isAdoptedCol ? 'background: var(--content);' : '');
+          return `
+            <td class="text-right py-2 px-2.5 cursor-pointer hover:opacity-80 ${isAdoptedCol ? 'font-bold' : ''}"
+                style="${bgStyle}" data-sim-price="${tp.toFixed(2)}" title="點擊帶入市價 ${tp.toFixed(2)} 元">
+              ${fmtNum(tp, 2)}
+            </td>
+          `;
+        }).join('');
+        return `
+          <tr>
+            <td class="py-2 px-2.5 font-sans">
+              <span class="font-mono font-bold text-[var(--foreground)]">${fmtNum(r.y, r.y % 1 === 0 ? 1 : 2)}%</span>
+              <span class="text-[var(--muted-foreground)] ml-1.5">${r.note}</span>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-sim-price]').forEach(td => {
+        td.addEventListener('click', () => {
+          const sp = parseFloat(td.getAttribute('data-sim-price'));
+          if (isFinite(sp)) {
+            $('global-price').value = sp.toFixed(2);
+            persistActiveInputs();
+            updateAll();
+          }
+        });
+      });
+    }
+
+    function renderCostAndCompounding(res, inp) {
+      const s = STOCKS[state.stockKey];
+      const pill = $('pfill-pill');
+      if (res.isPersonalFilled) {
+        pill.textContent = '已提前完成個人式填權息';
+        pill.style.background = 'color-mix(in srgb, var(--success) 18%, transparent)';
+        pill.style.color = 'var(--success)';
+      } else {
+        pill.textContent = `尚差 ${fmtNum(Math.abs(res.personalFillGap), 2)} 元完成個人填權息`;
+        pill.style.background = 'color-mix(in srgb, var(--warning) 18%, transparent)';
+        pill.style.color = 'var(--warning)';
+      }
+
+      const maxBar = Math.max(inp.price, inp.avgCost) * 1.12;
+      const pctEx = Math.min(100, (res.exRefPrice / maxBar) * 100);
+      const pctAdjCost = Math.min(100, (res.adjPersonalCost / maxBar) * 100);
+
+      $('pfill-visual').innerHTML = `
+        <div class="space-y-2 text-xs font-mono tabular-nums">
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-sans text-[var(--muted-foreground)]">預估除權息後參考價${inp.stockDiv > 0 ? '（含除權稀釋）' : ''}</span>
+              <span class="font-bold text-[var(--primary)]">${fmtNum(res.exRefPrice, 2)} 元</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pctEx.toFixed(1)}%; background: var(--primary);"></div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-sans text-[var(--muted-foreground)]">個人持有均價${inp.stockDiv > 0 ? `（除權攤薄後 ${fmtNum(res.adjPersonalCost, 2)} 元）` : ''}</span>
+              <span class="font-bold" style="color: ${res.isPersonalFilled ? 'var(--success)' : 'var(--warning)'};">${fmtNum(res.adjPersonalCost, 2)} 元</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pctAdjCost.toFixed(1)}%; background: ${res.isPersonalFilled ? 'var(--success)' : 'var(--warning)'};"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $('pfill-desc').innerHTML = res.isPersonalFilled
+        ? `你的${inp.stockDiv > 0 ? '除權攤薄後均價' : '持有均價'}（<strong>${fmtNum(res.adjPersonalCost, 2)} 元</strong>）低於預估除權息參考價（<strong>${fmtNum(res.exRefPrice, 2)} 元</strong>），已領先市場完成個人式填權息！`
+        : `目前${inp.stockDiv > 0 ? '除權攤薄後均價' : '持有均價'}（<strong>${fmtNum(res.adjPersonalCost, 2)} 元</strong>）高於除權息參考價，建議趁除權息後回檔分批加碼拉低成本，並讓股息與配股自動滾雪球。`;
+
+      $('detail-gross').textContent = `NT$ ${fmtInt(res.grossDiv)}`;
+      $('detail-nhi').textContent = res.nhiFee > 0 ? `-NT$ ${fmtInt(res.nhiFee)}` : 'NT$ 0 (免扣)';
+      $('detail-net').textContent = `NT$ ${fmtInt(res.netDiv)}`;
+      $('detail-stock-shares').textContent = `${fmtInt(res.bonusShares)} 股`;
+      $('detail-stock-val').textContent = res.bonusShares > 0 ? `約值 NT$ ${fmtInt(res.bonusValue)}` : '純現金標的（無配股）';
+
+      const totalLotsFloat = res.totalShares / 1000;
+      const pct365 = Math.min(100, (totalLotsFloat / 365) * 100);
+      $('goal-365-text').textContent = `${fmtNum(totalLotsFloat, totalLotsFloat % 1 === 0 ? 0 : 2)} / 365 張 (${fmtNum(pct365, 1)}%)`;
+      $('goal-365-bar').style.width = `${Math.max(1.5, pct365).toFixed(1)}%`;
+      const goal365Cash = 365000 * res.adoptedCash;
+      const goal365Bonus = Math.floor(365000 * (inp.stockDiv / 10));
+      $('goal-365-sub').textContent = `若持有 365 張 ${s.name}，明年預估稅前現金 NT$ ${fmtInt(goal365Cash)}（每天 Cover NT$ ${fmtInt(goal365Cash / 365)}）${goal365Bonus > 0 ? `，再額外領配股 ${(goal365Bonus / 1000).toFixed(1)} 張！` : '。'}`;
+
+      const years = [];
+      let shares = res.totalShares;
+      let outOfPocket = res.totalShares * inp.avgCost;
+      let cashPerShare = res.adoptedCash;
+      const stockRatio = inp.stockDiv / 10;
+      const growthFactor = 1 + inp.divGrowth / 100;
+
+      for (let yr = 1; yr <= 10; yr++) {
+        if (yr > 1) cashPerShare = Math.max(0.05, cashPerShare * growthFactor);
+        const grossCash = shares * cashPerShare;
+        const nhi = grossCash >= 20000 ? grossCash * 0.0211 : 0;
+        const netCash = grossCash - nhi;
+        const yrBonusShares = Math.floor(shares * stockRatio);
+        const yrExPrice = (inp.price - cashPerShare) / (1 + stockRatio);
+        const totalValueYield = outOfPocket > 0
+          ? ((grossCash + yrBonusShares * Math.max(0, yrExPrice)) / outOfPocket) * 100
+          : 0;
+        years.push({ yr, lots: shares / 1000, netCash, totalValueYield });
+
+        const reinvestCash = netCash * (inp.reinvestPct / 100);
+        const extraYear = inp.monthlyExtra * 12;
+        const boughtShares = Math.floor((reinvestCash + extraYear) / inp.price);
+        shares += boughtShares + yrBonusShares;
+        outOfPocket += extraYear;
+      }
+
+      const last = years[years.length - 1];
+      $('comp-summary-badge').textContent = `第10年：${fmtNum(last.lots, 1)} 張 ｜ 年淨現金 NT$ ${fmtInt(last.netCash)} ｜ 實質本金總息率 ${fmtNum(last.totalValueYield, 1)}%`;
+
+      const w = 720, h = 230, padL = 62, padR = 54, padT = 24, padB = 34;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const maxDiv = Math.max(5000, ...years.map(y => y.netCash)) * 1.18;
+      const maxYld = Math.max(8, ...years.map(y => y.totalValueYield)) * 1.15;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[520px] h-auto" role="img" aria-label="10年股息與配股複利進化圖">`;
+      for (let g = 0; g <= 4; g++) {
+        const yPos = padT + ch - (g / 4) * ch;
+        const dVal = (maxDiv / 4) * g;
+        const yVal = (maxYld / 4) * g;
+        svg += `<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${w - padR}" y2="${yPos.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-family="monospace">${dVal >= 10000 ? (dVal / 10000).toFixed(1) + '萬' : fmtInt(dVal)}</text>`;
+        svg += `<text x="${w - padR + 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="start" fill="var(--chart-2)" font-size="12" font-family="monospace">${yVal.toFixed(1)}%</text>`;
+      }
+
+      const stepX = cw / years.length;
+      const barW = Math.min(34, stepX * 0.56);
+      const linePts = [];
+      years.forEach((item, i) => {
+        const cx = padL + i * stepX + stepX / 2;
+        const bh = (item.netCash / maxDiv) * ch;
+        const by = padT + ch - bh;
+        const ly = padT + ch - (item.totalValueYield / maxYld) * ch;
+        linePts.push(`${cx.toFixed(1)},${ly.toFixed(1)}`);
+        svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="4" fill="var(--chart-1)" opacity="0.78"/>`;
+        svg += `<text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">第${item.yr}年</text>`;
+      });
+
+      svg += `<polyline points="${linePts.join(' ')}" fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-linejoin="round"/>`;
+      years.forEach((item, i) => {
+        const cx = padL + i * stepX + stepX / 2;
+        const ly = padT + ch - (item.totalValueYield / maxYld) * ch;
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.5"/>`;
+        if (i === 0 || i === 4 || i === 9) {
+          svg += `<text x="${cx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" text-anchor="middle" fill="var(--chart-2)" font-size="12" font-weight="700" font-family="monospace">${item.totalValueYield.toFixed(1)}%</text>`;
+        }
+      });
+
+      svg += `
+        <rect x="${padL}" y="4" width="10" height="10" rx="2" fill="var(--chart-1)" opacity="0.8"/>
+        <text x="${padL + 15}" y="13" fill="var(--muted-foreground)" font-size="12">預估年領淨現金息（左軸）</text>
+        <line x1="${padL + 185}" y1="9" x2="${padL + 203}" y2="9" stroke="var(--chart-2)" stroke-width="2.5"/>
+        <text x="${padL + 208}" y="13" fill="var(--muted-foreground)" font-size="12">投入本金總殖利率（含配股・右軸）</text>
+      `;
+      svg += `</svg>`;
+      $('compounding-chart').innerHTML = svg;
+    }
+
+    function renderCalendarAndDca(res, inp) {
+      const s = STOCKS[state.stockKey];
+      const activeM = state.calMonth;
+      const stageColor = { 1: 'var(--chart-1)', 2: 'var(--chart-2)', 3: 'var(--chart-3)' };
+      $('calendar-grid').innerHTML = CALENDAR_MONTHS.map(item => {
+        const isCurrent = item.m === activeM;
+        const borderStyle = isCurrent ? 'border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary);' : '';
+        return `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5" style="${borderStyle}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm font-bold font-mono ${isCurrent ? 'text-[var(--primary)]' : 'text-[var(--foreground)]'}">${item.m} 月${isCurrent ? ' ★' : ''}</span>
+              <span class="text-xs px-1.5 py-0.5 rounded font-medium" style="background: color-mix(in srgb, ${stageColor[item.stage]} 18%, transparent); color: ${stageColor[item.stage]};">${item.tag}</span>
+            </div>
+            <div class="text-xs font-bold text-[var(--foreground)]">${item.title}</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${item.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      const dailyAmt = inp.dcaCash / inp.dcaDays;
+      const dailyShares = Math.floor(dailyAmt / inp.price);
+      const totalBuyShares = Math.floor(inp.dcaCash / inp.price);
+      const addedCash = totalBuyShares * res.adoptedCash;
+      const addedBonus = Math.floor(totalBuyShares * (inp.stockDiv / 10));
+
+      $('dca-daily-amt').textContent = `NT$ ${fmtInt(dailyAmt)}`;
+      $('dca-daily-shares').textContent = `${fmtInt(dailyShares)} 股`;
+      $('dca-daily-note').textContent = dailyShares >= 1000
+        ? `約 ${(dailyShares / 1000).toFixed(2)} 張（可整股搭配零股）`
+        : `以 ${s.name} 現價 ${fmtNum(inp.price, 2)} 元計，盤中零股分批買進`;
+      $('dca-added-div').textContent = `+NT$ ${fmtInt(addedCash)}`;
+      $('dca-added-shares').textContent = `買完約增 ${fmtNum(totalBuyShares / 1000, 2)} 張${addedBonus > 0 ? `（含年配股再增 ${fmtInt(addedBonus)} 股）` : ''}`;
+    }
+
+    function renderHistoryTable() {
+      const s = STOCKS[state.stockKey];
+      $('history-tbody').innerHTML = s.history.map(r => `
+        <tr>
+          <td class="py-2 px-2">${r.earnYear} 年</td>
+          <td class="py-2 px-2">${r.payYear} 年</td>
+          <td class="py-2 px-2 text-right">${fmtNum(r.eps, 2)}</td>
+          <td class="py-2 px-2 text-right font-bold text-[var(--primary)]">${fmtNum(r.cash, 2)}</td>
+          <td class="py-2 px-2 text-right" style="color:${r.stock > 0 ? 'var(--chart-3)' : 'var(--muted-foreground)'};">${fmtNum(r.stock, 2)}</td>
+          <td class="py-2 px-2 text-right">${fmtNum(r.payout, 2)}%</td>
+          <td class="py-2 px-2 text-right">${fmtNum(r.yieldPct, 2)}%</td>
+          <td class="py-2 px-2 text-right">
+            <button type="button" data-apply-hist="${r.payout}|${r.stock}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-sans cursor-pointer hover:opacity-80">
+              套用配發率
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-apply-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [p, st] = btn.getAttribute('data-apply-hist').split('|').map(Number);
+          $('payout-slider').value = Math.min(95, Math.max(10, p)).toFixed(1);
+          $('stock-div-input').value = st.toFixed(2);
+          persistActiveInputs();
+          updateAll();
+          switchTab('estimate');
+        });
+      });
+    }
+
+    function updateAll() {
+      const inp = getInputs();
+      const res = compute(inp);
+      const s = STOCKS[state.stockKey];
+
+      $('val-price-slider').value = Math.min(parseFloat($('val-price-slider').max), Math.max(parseFloat($('val-price-slider').min), inp.price));
+      $('val-price-readout').textContent = fmtNum(inp.price, 2);
+      $('avg-cost-slider').value = Math.min(parseFloat($('avg-cost-slider').max), Math.max(parseFloat($('avg-cost-slider').min), inp.avgCost));
+      $('payout-readout').textContent = `${inp.payout.toFixed(1)}%`;
+      $('reinvest-readout').textContent = `${inp.reinvestPct}%`;
+
+      $('pill-eps-val').textContent = `${fmtNum(res.epsDiv, 2)}元`;
+      $('pill-mof-val').textContent = `${fmtNum(res.mofDiv, 2)}元`;
+      $('pill-avg-val').textContent = `${fmtNum(res.avgDiv, 2)}元`;
+      $('custom-div-input').classList.toggle('hidden', state.adopt !== 'custom');
+
+      $('kpi-adopt-tag').textContent = res.adoptLabel;
+      $('kpi-cash-div').textContent = fmtNum(res.adoptedCash, 2);
+      const sw = $('kpi-stock-div-wrap');
+      if (inp.stockDiv > 0) {
+        sw.classList.remove('hidden');
+        sw.textContent = `+ ${fmtNum(inp.stockDiv, 2)} 股`;
+      } else {
+        sw.classList.add('hidden');
+      }
+      $('kpi-div-sub').textContent = `財政部地板 ${fmtNum(res.mofDiv, 2)} 元 ｜ EPS法 ${fmtNum(res.epsDiv, 2)} 元`;
+
+      $('kpi-cur-yield').textContent = `${fmtNum(res.curCashYield, 2)}%`;
+      $('kpi-total-yield-wrap').textContent = inp.stockDiv > 0 ? `/ 含股 ${fmtNum(res.curTotalYield, 2)}%` : '';
+      const yBadge = $('kpi-yield-badge');
+      const refY = inp.stockDiv > 0 ? res.curTotalYield : res.curCashYield;
+      if (refY >= 6.0) { yBadge.textContent = '高息甜蜜 ≥6%'; yBadge.style.color = 'var(--success)'; }
+      else if (refY >= 4.0) { yBadge.textContent = '熱錢合理 ≥4%'; yBadge.style.color = 'var(--primary)'; }
+      else { yBadge.textContent = '近3年均區間'; yBadge.style.color = 'var(--warning)'; }
+      $('kpi-cost-yield-sub').textContent = `均價 ${fmtNum(inp.avgCost, 1)} 元 → 成本息率 ${fmtNum(res.costCashYield, 2)}%${inp.stockDiv > 0 ? ` (含股 ${fmtNum(res.costTotalYield, 1)}%)` : ''}`;
+
+      $('kpi-net-div').textContent = fmtInt(res.netDiv);
+      $('kpi-nhi-tag').textContent = res.nhiFee > 0 ? `已扣健保 ${fmtInt(res.nhiFee)}` : '免扣健保';
+      $('kpi-daily-cover').textContent = `每天 Cover NT$ ${fmtInt(res.dailyCover)}${res.bonusShares > 0 ? ` ＋ 配股 ${fmtInt(res.bonusShares)} 股` : ' 元'}`;
+
+      const fillBadge = $('kpi-fill-badge');
+      const fillStatus = $('kpi-fill-status');
+      if (res.isPersonalFilled) {
+        fillBadge.textContent = '已填權息';
+        fillBadge.style.background = 'color-mix(in srgb, var(--success) 18%, transparent)';
+        fillBadge.style.color = 'var(--success)';
+        fillStatus.textContent = '提前完成個人填權息';
+        fillStatus.style.color = 'var(--success)';
+      } else {
+        fillBadge.textContent = '待拉低均價';
+        fillBadge.style.background = 'color-mix(in srgb, var(--warning) 18%, transparent)';
+        fillBadge.style.color = 'var(--warning)';
+        fillStatus.textContent = `距填權息差 ${fmtNum(Math.abs(res.personalFillGap), 2)} 元`;
+        fillStatus.style.color = 'var(--warning)';
+      }
+      $('kpi-momentum-sub').textContent = res.epsBeat
+        ? `累計 EPS 年增 ${fmtNum(res.epsYoY, 1)}% → 留意 1 月初起漲`
+        : `累計 EPS 低於去年 → 留意 4 月底行情`;
+
+      const yiStr = fmtNum(inp.mofBudgetK / 100000, 2);
+      $('mof-quick-summary').textContent = `116年度預算書：${yiStr} 億 ｜ 地板 ${fmtNum(res.mofDiv, 2)} 元`;
+      $('mof-budget-yi').textContent = `約 ${yiStr} 億元`;
+      $('mof-shares-yi').textContent = `約 ${fmtNum(inp.mofShares / 100000000, 2)} 億股`;
+      $('mof-formula-text').textContent = `${fmtInt(inp.mofBudgetK * 1000)} ÷ ${fmtInt(inp.mofShares)}`;
+      $('mof-result').textContent = fmtNum(res.mofDiv, 2);
+
+      $('est-annual-eps').textContent = fmtNum(res.estAnnualEps, 2);
+      $('eps-result').textContent = fmtNum(res.epsDiv, 2);
+      const yoyEl = $('eps-yoy-text');
+      yoyEl.textContent = `較去年同期 ${res.epsYoY >= 0 ? '+' : ''}${fmtNum(res.epsYoY, 1)}%（${res.epsBeat ? '超越去年同期' : '低於或持平去年同期'}）`;
+      yoyEl.style.color = res.epsBeat ? 'var(--success)' : 'var(--warning)';
+      $('eps-signal-box').innerHTML = res.epsBeat
+        ? `<strong style="color: var(--success);">【1-3 節起漲判別】勝過去年同期：</strong>${s.name} 極高機率於<strong>隔年 1 月初自結出爐（或 3 月財報）提前起漲</strong>，可留意 12 月底外資結帳回檔分批布局。`
+        : `<strong style="color: var(--warning);">【1-3 節起漲判別】低於去年同期：</strong>行情較可能延至<strong>隔年 4 月底董事會公布股利</strong>才發動，建議拉長分批週期。`;
+
+      renderCompareDashboard();
+      renderDivCompareChart(res, inp);
+      renderValuation(res, inp);
+      renderCostAndCompounding(res, inp);
+      renderCalendarAndDca(res, inp);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+      });
+    }
+
+    function exportCsv() {
+      const headers = ['代號', '名稱', '分類', '現價', '預算書股利(千元)', '財政部持股(股)', '預算書地板(元)', '累計EPS', '月數', '現金配發率(%)', 'EPS法現金(元)', '預估配股(元)', '預估現金息率(%)', '含股總息率(%)'];
+      const rows = STOCK_ORDER.map(k => {
+        const s = STOCKS[k];
+        const m = calcStockSummary(s);
+        return [s.code, s.name, s.category, s.price.toFixed(2), s.mofBudgetK, s.mofShares, m.mofDiv.toFixed(2), s.cumEps.toFixed(2), s.months, s.defaultPayout.toFixed(1), m.epsDiv.toFixed(2), s.defaultStockDiv.toFixed(2), m.cashYield.toFixed(2), m.totalYield.toFixed(2)];
+      });
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `財政部預算書7檔金融股_雙軌股息預算.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Bindings
+    $('stock-select').addEventListener('change', (e) => selectStock(e.target.value));
+    $('btn-export-csv').addEventListener('click', exportCsv);
+    $('btn-reset-all').addEventListener('click', () => {
+      STOCKS = clone(DEFAULT_STOCKS);
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      selectStock(state.stockKey);
+    });
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('gov_bank_theme', isDark ? 'dark' : 'light'); } catch {}
+      updateAll();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.adopt = btn.getAttribute('data-adopt');
+        document.querySelectorAll('.mode-pill').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-adopt') === state.adopt);
+        });
+        updateAll();
+      });
+    });
+    document.querySelectorAll('.valmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.valMode = btn.getAttribute('data-valmode');
+        document.querySelectorAll('.valmode-btn').forEach(b => {
+          const isActive = b.getAttribute('data-valmode') === state.valMode;
+          b.style.background = isActive ? 'var(--primary)' : 'transparent';
+          b.style.color = isActive ? 'var(--primary-foreground)' : 'var(--foreground)';
+        });
+        updateAll();
+      });
+    });
+
+    $('val-price-slider').addEventListener('input', (e) => {
+      $('global-price').value = parseFloat(e.target.value).toFixed(2);
+      persistActiveInputs();
+      updateAll();
+    });
+    $('avg-cost-slider').addEventListener('input', (e) => {
+      $('avg-cost').value = parseFloat(e.target.value).toFixed(1);
+      persistActiveInputs();
+      updateAll();
+    });
+    $('cal-month-select').addEventListener('change', (e) => {
+      state.calMonth = parseInt(e.target.value, 10) || 12;
+      updateAll();
+    });
+    $('dca-horizon').addEventListener('change', (e) => {
+      if (e.target.value !== 'custom') {
+        $('dca-days').value = e.target.value;
+        updateAll();
+      }
+    });
+    $('dca-days').addEventListener('input', () => {
+      $('dca-horizon').value = 'custom';
+      updateAll();
+    });
+
+    const persistIds = [
+      'global-price', 'stock-div-input', 'mof-budget-k', 'mof-shares',
+      'eps-months', 'cum-eps', 'prev-cum-eps', 'payout-slider',
+      'hold-lots', 'hold-odd', 'avg-cost'
+    ];
+    persistIds.forEach(id => {
+      $(id).addEventListener('input', () => { persistActiveInputs(); updateAll(); });
+      $(id).addEventListener('change', () => { persistActiveInputs(); updateAll(); });
+    });
+
+    ['custom-div-input', 'reinvest-slider', 'monthly-extra', 'div-growth', 'dca-cash'].forEach(id => {
+      $(id).addEventListener('input', updateAll);
+      $(id).addEventListener('change', updateAll);
+    });
+
+    selectStock('2886');
+  </script>
+</body>
+</html>
