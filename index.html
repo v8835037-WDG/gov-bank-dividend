@@ -108,29 +108,44 @@
       </div>
 
       <!-- Stock Selector Dropdown Row -->
-      <div class="pt-2.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="pt-2.5 border-t border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 flex-1">
           <label for="stock-select" class="text-xs font-semibold text-[var(--foreground)] whitespace-nowrap">
             財政部預算書金融股標的：
           </label>
-          <select id="stock-select" aria-label="選擇財政部預算書披露的上市金融股"
-            class="w-full sm:w-auto sm:min-w-[320px] max-w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
-            <optgroup label="財政部預算書：公股金控（4 金）">
-              <option value="2886">2886 兆豐金（兆豐金融控股）｜預算書 21.28億・估 1.75元</option>
-              <option value="2892">2892 第一金（第一金融控股）｜預算書 21.47億・估 1.30元</option>
-              <option value="2880">2880 華南金（華南金融控股）｜預算書 3.22億・估 1.36元</option>
-              <option value="5880">5880 合庫金（合作金庫金控）｜預算書 33.51億・估 0.82元</option>
-            </optgroup>
-            <optgroup label="財政部預算書：公股上市銀行（2 銀）">
-              <option value="2801">2801 彰銀（彰化商業銀行）｜預算書 11.76億・估 0.82元</option>
-              <option value="2834">2834 臺企銀（臺灣中小企業銀行）｜預算書 0.64億・估 0.30元</option>
-            </optgroup>
-            <optgroup label="財政部預算書：上市再保險金融股">
-              <option value="2851">2851 中再保（中央再保險）｜預算書 1.65億・估 2.20元</option>
-            </optgroup>
-          </select>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0 flex-1">
+            <select id="stock-select" aria-label="選擇財政部預算書披露的上市金融股"
+              class="w-full sm:w-auto sm:min-w-[280px] max-w-full flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <optgroup label="財政部預算書：公股金控（4 金）">
+                <option value="2886">2886 兆豐金（兆豐金融控股）｜預算書 21.28億・估 1.75元</option>
+                <option value="2892">2892 第一金（第一金融控股）｜預算書 21.47億・估 1.30元</option>
+                <option value="2880">2880 華南金（華南金融控股）｜預算書 3.22億・估 1.36元</option>
+                <option value="5880">5880 合庫金（合作金庫金控）｜預算書 33.51億・估 0.82元</option>
+              </optgroup>
+              <optgroup label="財政部預算書：公股上市銀行（2 銀）">
+                <option value="2801">2801 彰銀（彰化商業銀行）｜預算書 11.76億・估 0.82元</option>
+                <option value="2834">2834 臺企銀（臺灣中小企業銀行）｜預算書 0.64億・估 0.30元</option>
+              </optgroup>
+              <optgroup label="財政部預算書：上市再保險金融股">
+                <option value="2851">2851 中再保（中央再保險）｜預算書 1.65億・估 2.20元</option>
+              </optgroup>
+            </select>
+            <button id="btn-fetch-price" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90 disabled:opacity-60 disabled:cursor-wait whitespace-nowrap shrink-0 shadow-sm transition-opacity"
+              title="自動抓取目前個股最新即時股價並填入現價欄位">
+              <span id="btn-fetch-icon">⚡</span>
+              <span id="btn-fetch-text">即時股價</span>
+            </button>
+            <button id="btn-fetch-all" type="button"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer hover:opacity-85 disabled:opacity-60 disabled:cursor-wait whitespace-nowrap shrink-0 transition-opacity"
+              title="一次同步全部 7 檔財政部預算書金融股即時股價">
+              <span id="btn-fetch-all-icon">🔄</span>
+              <span id="btn-fetch-all-text">同步7檔</span>
+            </button>
+          </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <div id="quote-status-badge" class="hidden text-xs font-mono tabular-nums px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] whitespace-nowrap"></div>
           <div id="mof-quick-summary" class="text-xs font-mono tabular-nums px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">
             116年度預算書：21.28 億 ｜ 地板 1.75 元
           </div>
@@ -259,9 +274,16 @@
               只列示每年財政部單位預算書有明確披露現金股利金額之上市金融股（已排除非金融股關貿 6183 及未上市臺銀／土銀／輸銀）。點擊任一列即可切換並進入詳細試算。
             </p>
           </div>
-          <span id="compare-total-mof" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] whitespace-nowrap">
-            7 檔預算現金股利合計：-- 億元
-          </span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-compare-fetch-all" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90 disabled:opacity-60 disabled:cursor-wait whitespace-nowrap shadow-sm transition-opacity"
+              title="抓取全部 7 檔即時股價並更新殖利率比拚表">
+              <span>⚡</span><span>更新全部 7 檔股價</span>
+            </button>
+            <span id="compare-total-mof" class="text-xs font-mono font-bold px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] whitespace-nowrap">
+              7 檔預算現金股利合計：-- 億元
+            </span>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -1059,6 +1081,43 @@
       return { mofDiv, annEps, epsDiv, adoptedCash, stockDiv, cashYield, stockYield, totalYield, yoy, beat: s.cumEps > s.prevCumEps };
     }
 
+    const liveQuotes = {};
+
+    function formatChangeBadge(q) {
+      if (!q || !isFinite(q.chg)) return '';
+      if (q.chg > 0) {
+        const pct = isFinite(q.chgPct) ? ` (+${fmtNum(q.chgPct, 2)}%)` : '';
+        return `<span style="color: var(--error);">▲ +${fmtNum(q.chg, 2)}${pct}</span>`;
+      }
+      if (q.chg < 0) {
+        const pct = isFinite(q.chgPct) ? ` (${fmtNum(q.chgPct, 2)}%)` : '';
+        return `<span style="color: var(--success);">▼ ${fmtNum(q.chg, 2)}${pct}</span>`;
+      }
+      return `<span class="text-[var(--muted-foreground)]">平盤 0.00%</span>`;
+    }
+
+    function renderQuoteStatusBadge(code, overrideMsg = null, isError = false) {
+      const el = $('quote-status-badge');
+      if (!el) return;
+      if (overrideMsg) {
+        el.classList.remove('hidden');
+        el.style.color = isError ? 'var(--error)' : 'var(--muted-foreground)';
+        el.textContent = overrideMsg;
+        return;
+      }
+      const q = liveQuotes[code];
+      if (!q) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.style.color = 'var(--foreground)';
+      const chgHtml = formatChangeBadge(q);
+      const timePart = q.timeText ? ` ${q.timeText}` : '';
+      el.innerHTML = `<span class="text-[var(--muted-foreground)]">${q.source}${timePart}</span>${chgHtml ? ` ｜ ${chgHtml}` : ''}`;
+    }
+
     function renderCompareDashboard() {
       const list = STOCK_ORDER.map(k => ({ key: k, s: STOCKS[k], m: calcStockSummary(STOCKS[k]) }));
       const totalBudgetYi = list.reduce((sum, x) => sum + x.s.mofBudgetK / 100000, 0);
@@ -1069,13 +1128,20 @@
         const rowBg = isSelected ? 'background: color-mix(in srgb, var(--primary) 10%, transparent);' : '';
         const sigText = m.beat ? '1月初起漲' : '4月底起漲';
         const sigColor = m.beat ? 'var(--success)' : 'var(--warning)';
+        const q = liveQuotes[key];
+        const chgSub = q && isFinite(q.chgPct)
+          ? `<div class="text-[11px]" style="color:${q.chg > 0 ? 'var(--error)' : (q.chg < 0 ? 'var(--success)' : 'var(--muted-foreground)')};">${q.chg > 0 ? '▲' : (q.chg < 0 ? '▼' : '')}${q.chg > 0 ? '+' : ''}${fmtNum(q.chgPct, 2)}%</div>`
+          : '';
         return `
           <tr class="hover:opacity-90 cursor-pointer" style="${rowBg}" data-pick-stock="${key}">
             <td class="py-2.5 px-2 font-sans">
               <div class="font-bold text-[var(--foreground)]">${s.code} ${s.name}${isSelected ? ' <span class="text-[var(--primary)]">★</span>' : ''}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${s.category}</div>
             </td>
-            <td class="py-2.5 px-2 text-right font-bold">${fmtNum(s.price, 2)}</td>
+            <td class="py-2.5 px-2 text-right font-bold">
+              <div>${fmtNum(s.price, 2)}</div>
+              ${chgSub}
+            </td>
             <td class="py-2.5 px-2 text-right">
               <div>${fmtNum(s.cumEps, 2)} <span class="text-[var(--muted-foreground)]">(${s.months}M)</span></div>
               <div style="color:${m.beat ? 'var(--success)' : 'var(--warning)'};">${m.yoy >= 0 ? '+' : ''}${fmtNum(m.yoy, 1)}%</div>
@@ -1088,7 +1154,11 @@
             <td class="py-2.5 px-2 text-center font-sans">
               <span class="px-2 py-0.5 rounded text-xs font-semibold" style="background: color-mix(in srgb, ${sigColor} 16%, transparent); color:${sigColor};">${sigText}</span>
             </td>
-            <td class="py-2.5 px-2 text-right font-sans">
+            <td class="py-2.5 px-2 text-right font-sans whitespace-nowrap">
+              <button type="button" data-fetch-one="${key}" title="抓取 ${s.name} (${s.code}) 即時股價"
+                class="px-2 py-1 mr-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-80">
+                ⚡
+              </button>
               <button type="button" data-open-stock="${key}" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium cursor-pointer hover:opacity-80">
                 深入試算
               </button>
@@ -1099,6 +1169,13 @@
 
       document.querySelectorAll('[data-pick-stock]').forEach(tr => {
         tr.addEventListener('click', (e) => {
+          const fetchBtn = e.target.closest('[data-fetch-one]');
+          if (fetchBtn) {
+            e.stopPropagation();
+            const k = fetchBtn.getAttribute('data-fetch-one');
+            handleFetchPrices([k], fetchBtn);
+            return;
+          }
           const k = tr.getAttribute('data-pick-stock');
           selectStock(k);
           if (e.target.closest('[data-open-stock]')) switchTab('estimate');
@@ -1188,6 +1265,7 @@
         });
       });
 
+      renderQuoteStatusBadge(key);
       renderHistoryTable();
       updateAll();
     }
@@ -1786,11 +1864,231 @@
       URL.revokeObjectURL(url);
     }
 
+    async function fetchWithTimeout(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function formatTaipeiTime(unixSec) {
+      if (!isFinite(unixSec) || unixSec <= 0) return '';
+      try {
+        const d = new Date(unixSec * 1000);
+        const parts = new Intl.DateTimeFormat('zh-TW', {
+          timeZone: 'Asia/Taipei',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(d);
+        const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+        return `${get('month')}/${get('day')} ${get('hour')}:${get('minute')}`;
+      } catch {
+        return '';
+      }
+    }
+
+    async function fetchFromCnyes(codes) {
+      const symbols = codes.map(c => `TWS:${c}:STOCK`).join(',');
+      const json = await fetchWithTimeout(`https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${encodeURIComponent(symbols)}?_t=${Date.now()}`, 8000);
+      if (!json || !Array.isArray(json.data)) throw new Error('Invalid cnyes response');
+      const out = {};
+      json.data.forEach(d => {
+        const code = String(d['200010'] || '').trim();
+        if (!codes.includes(code)) return;
+        const last = parseFloat(d['6']);
+        const prev = parseFloat(d['21']);
+        const price = (isFinite(last) && last > 0) ? last : ((isFinite(prev) && prev > 0) ? prev : NaN);
+        if (!isFinite(price) || price <= 0) return;
+        const rawChg = parseFloat(d['11']);
+        const rawPct = parseFloat(d['56']);
+        const chg = isFinite(rawChg) ? rawChg : (isFinite(prev) && prev > 0 ? price - prev : NaN);
+        const chgPct = isFinite(rawPct) ? rawPct : (isFinite(prev) && prev > 0 && isFinite(chg) ? (chg / prev) * 100 : NaN);
+        out[code] = {
+          price,
+          chg,
+          chgPct,
+          timeText: formatTaipeiTime(Number(d['200007'])),
+          source: '鉅亨即時'
+        };
+      });
+      if (Object.keys(out).length === 0) throw new Error('No quotes matched in cnyes');
+      return out;
+    }
+
+    async function fetchFromTwseOpenApi(codes) {
+      const json = await fetchWithTimeout('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 10000);
+      if (!Array.isArray(json)) throw new Error('Invalid TWSE response');
+      const codeSet = new Set(codes);
+      const out = {};
+      json.forEach(row => {
+        const code = String(row.Code || '').trim();
+        if (!codeSet.has(code)) return;
+        const price = parseFloat(String(row.ClosingPrice || '').replace(/,/g, ''));
+        if (!isFinite(price) || price <= 0) return;
+        const chg = parseFloat(String(row.Change || '').replace(/,/g, ''));
+        const prev = isFinite(chg) ? price - chg : NaN;
+        const chgPct = (isFinite(prev) && prev > 0 && isFinite(chg)) ? (chg / prev) * 100 : NaN;
+        const rawDate = String(row.Date || '').trim();
+        const timeText = rawDate.length === 7
+          ? `${rawDate.slice(0, 3)}/${rawDate.slice(3, 5)}/${rawDate.slice(5, 7)}`
+          : rawDate;
+        out[code] = {
+          price,
+          chg,
+          chgPct,
+          timeText,
+          source: '證交所收盤'
+        };
+      });
+      if (Object.keys(out).length === 0) throw new Error('No quotes matched in TWSE OpenAPI');
+      return out;
+    }
+
+    async function fetchFromFinMind(codes) {
+      const start = new Date(Date.now() - 14 * 86400 * 1000).toISOString().slice(0, 10);
+      const out = {};
+      await Promise.all(codes.map(async (code) => {
+        try {
+          const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${encodeURIComponent(code)}&start_date=${start}`;
+          const json = await fetchWithTimeout(url, 8000);
+          if (!json || !Array.isArray(json.data) || json.data.length === 0) return;
+          const last = json.data[json.data.length - 1];
+          const price = parseFloat(last.close);
+          if (!isFinite(price) || price <= 0) return;
+          const chg = parseFloat(last.spread);
+          const prev = isFinite(chg) ? price - chg : NaN;
+          const chgPct = (isFinite(prev) && prev > 0 && isFinite(chg)) ? (chg / prev) * 100 : NaN;
+          const dateStr = String(last.date || '').slice(5).replace('-', '/');
+          out[code] = {
+            price,
+            chg,
+            chgPct,
+            timeText: dateStr,
+            source: 'FinMind收盤'
+          };
+        } catch {}
+      }));
+      if (Object.keys(out).length === 0) throw new Error('No quotes matched in FinMind');
+      return out;
+    }
+
+    async function fetchLiveQuotes(codes) {
+      const providers = [fetchFromCnyes, fetchFromTwseOpenApi, fetchFromFinMind];
+      let lastErr = null;
+      for (const provider of providers) {
+        try {
+          return await provider(codes);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('All quote providers failed');
+    }
+
+    let isFetchingQuotes = false;
+
+    async function handleFetchPrices(codes, triggerBtn = null) {
+      if (isFetchingQuotes) return;
+      isFetchingQuotes = true;
+
+      const isBatch = codes.length > 1;
+      const btnOne = $('btn-fetch-price');
+      const btnAll = $('btn-fetch-all');
+      const btnCmpAll = $('btn-compare-fetch-all');
+      [btnOne, btnAll, btnCmpAll].forEach(b => { if (b) b.disabled = true; });
+
+      const origOneText = $('btn-fetch-text').textContent;
+      const origAllText = $('btn-fetch-all-text').textContent;
+      const origCmpHtml = btnCmpAll ? btnCmpAll.innerHTML : '';
+      const origRowText = (triggerBtn && triggerBtn.hasAttribute('data-fetch-one')) ? triggerBtn.textContent : '';
+
+      if (isBatch) {
+        $('btn-fetch-all-text').textContent = '同步中...';
+        if (btnCmpAll) btnCmpAll.innerHTML = '<span>⏳</span><span>同步 7 檔中...</span>';
+      } else if (triggerBtn && triggerBtn.hasAttribute('data-fetch-one')) {
+        triggerBtn.textContent = '⏳';
+        triggerBtn.disabled = true;
+      } else {
+        $('btn-fetch-text').textContent = '抓取中...';
+      }
+
+      renderQuoteStatusBadge(state.stockKey, isBatch ? '正在抓取 7 檔即時股價...' : `正在抓取 ${STOCKS[codes[0]] ? STOCKS[codes[0]].name : codes[0]} 即時股價...`, false);
+
+      try {
+        const quotes = await fetchLiveQuotes(codes);
+        let updatedCount = 0;
+        let firstSource = '';
+        let firstTime = '';
+
+        codes.forEach(code => {
+          const q = quotes[code];
+          if (!q || !STOCKS[code]) return;
+          STOCKS[code].price = Number(q.price.toFixed(2));
+          liveQuotes[code] = q;
+          updatedCount++;
+          if (!firstSource) {
+            firstSource = q.source;
+            firstTime = q.timeText;
+          }
+        });
+
+        if (updatedCount === 0) throw new Error('查無有效報價');
+
+        const activeCode = state.stockKey;
+        if (quotes[activeCode]) {
+          const newPrice = STOCKS[activeCode].price;
+          const priceInput = $('global-price');
+          priceInput.value = newPrice.toFixed(2);
+          const slider = $('val-price-slider');
+          if (newPrice < parseFloat(slider.min)) slider.min = Math.max(5, Math.floor(newPrice * 0.6));
+          if (newPrice > parseFloat(slider.max)) slider.max = Math.ceil(newPrice * 1.5);
+          priceInput.style.boxShadow = '0 0 0 2px var(--primary)';
+          setTimeout(() => { priceInput.style.boxShadow = ''; }, 900);
+        }
+
+        saveStocks();
+        updateAll();
+
+        if (quotes[activeCode]) {
+          renderQuoteStatusBadge(activeCode);
+        } else if (codes.length === 1 && quotes[codes[0]]) {
+          const c = codes[0];
+          renderQuoteStatusBadge(activeCode, `已更新 ${STOCKS[c].name}：${fmtNum(quotes[c].price, 2)} 元（${firstSource}${firstTime ? ' ' + firstTime : ''}）`, false);
+        } else {
+          renderQuoteStatusBadge(activeCode, `已同步 ${updatedCount} 檔股價（${firstSource}${firstTime ? ' ' + firstTime : ''}）`, false);
+        }
+      } catch (err) {
+        renderQuoteStatusBadge(state.stockKey, '報價暫無法連線，請稍後再試或手動輸入', true);
+      } finally {
+        isFetchingQuotes = false;
+        [btnOne, btnAll, btnCmpAll].forEach(b => { if (b) b.disabled = false; });
+        $('btn-fetch-text').textContent = origOneText;
+        $('btn-fetch-all-text').textContent = origAllText;
+        if (btnCmpAll) btnCmpAll.innerHTML = origCmpHtml;
+        if (triggerBtn && triggerBtn.hasAttribute('data-fetch-one') && document.body.contains(triggerBtn)) {
+          triggerBtn.textContent = origRowText || '⚡';
+          triggerBtn.disabled = false;
+        }
+      }
+    }
+
     // Bindings
     $('stock-select').addEventListener('change', (e) => selectStock(e.target.value));
+    $('btn-fetch-price').addEventListener('click', () => handleFetchPrices([state.stockKey], $('btn-fetch-price')));
+    $('btn-fetch-all').addEventListener('click', () => handleFetchPrices(STOCK_ORDER, $('btn-fetch-all')));
+    $('btn-compare-fetch-all').addEventListener('click', () => handleFetchPrices(STOCK_ORDER, $('btn-compare-fetch-all')));
     $('btn-export-csv').addEventListener('click', exportCsv);
     $('btn-reset-all').addEventListener('click', () => {
       STOCKS = clone(DEFAULT_STOCKS);
+      Object.keys(liveQuotes).forEach(k => delete liveQuotes[k]);
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       selectStock(state.stockKey);
     });
