@@ -250,6 +250,9 @@
       <button type="button" data-tab="estimate" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
         1. 雙軌股息預估 (1-3)
       </button>
+      <button type="button" data-tab="monthlyeps" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        📅 各月 EPS ＆ YoY
+      </button>
       <button type="button" data-tab="valuation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
         2. 合理價與熱錢4%矩陣 (1-6)
       </button>
@@ -384,9 +387,15 @@
         <!-- Track B -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
           <div class="border-b border-[var(--border)] pb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1);"></span>
-              <h2 class="text-sm sm:text-base font-bold">軌跡 B：累計 EPS × 現金配發率推估法</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1);"></span>
+                <h2 class="text-sm sm:text-base font-bold">軌跡 B：累計 EPS × 現金配發率推估法</h2>
+              </div>
+              <button id="btn-goto-monthlyeps" type="button"
+                class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-85 whitespace-nowrap">
+                📅 填寫各月 EPS ＆ YoY →
+              </button>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] mt-1">
               依每月自結 EPS（或季報 EPS）推估全年獲利，再乘以歷史現金盈餘分配率，並可設定配股數額。
@@ -459,6 +468,150 @@
           <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">單位：元 / 股</span>
         </div>
         <div id="div-compare-chart" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1B: 各月公布 EPS 與 YoY 比較 ==================== -->
+    <section id="tab-monthlyeps" class="tab-panel hidden space-y-4">
+      <!-- Monthly EPS Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] font-medium">已登錄進度</div>
+          <div id="meps-kpi-period" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">--</div>
+          <div id="meps-kpi-year-sub" class="text-xs text-[var(--muted-foreground)] font-mono">--</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] font-medium">今年累計 EPS（月表加總）</div>
+          <div id="meps-kpi-cum" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--primary)]">--</div>
+          <div id="meps-kpi-prev-cum" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">去年同期累計 --</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] font-medium">累計 YoY 成長率</div>
+          <div id="meps-kpi-cum-yoy" class="text-xl sm:text-2xl font-bold font-mono tabular-nums">--</div>
+          <div id="meps-kpi-cum-diff" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">累計增減 -- 元</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] font-medium">最新單月 EPS ＆ YoY</div>
+          <div id="meps-kpi-last-m" class="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">--</div>
+          <div id="meps-kpi-last-yoy" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">--</div>
+        </div>
+      </div>
+
+      <!-- Editable 12-Month EPS Input & YoY Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 各月公布單月 EPS 與去年同期 (YoY) 追蹤表</h2>
+              <span id="meps-year-pill" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">2026 vs 2025</span>
+            </div>
+            <p id="meps-stock-note" class="text-xs text-[var(--muted-foreground)]">
+              每月 10 日公告自結獲利後直接填入單月 EPS，系統自動計算單月 YoY%、累計 EPS 與累計 YoY%，並保存於瀏覽器本機。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer select-none">
+              <input id="monthly-auto-sync" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+              <span class="font-medium text-[var(--foreground)]">自動連動股息預估</span>
+            </label>
+            <button id="btn-apply-monthly-eps" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer hover:opacity-90 whitespace-nowrap">
+              套用累計至軌跡 B
+            </button>
+            <button id="btn-rollover-eps-year" type="button"
+              class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium cursor-pointer hover:opacity-85 whitespace-nowrap"
+              title="跨入新年度時，將「今年」各月移至「去年」並清空今年欄位">
+              🔄 新年度結轉
+            </button>
+            <button id="btn-clear-curr-monthly" type="button"
+              class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:opacity-85 whitespace-nowrap">
+              清空今年
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2 px-2">月份</th>
+                <th class="text-right py-2 px-2"><span class="meps-curr-yr-lbl">2026</span> 單月 EPS</th>
+                <th class="text-right py-2 px-2"><span class="meps-prev-yr-lbl">2025</span> 去年同月</th>
+                <th class="text-right py-2 px-2">單月增減 / YoY</th>
+                <th class="text-right py-2 px-2"><span class="meps-curr-yr-lbl">2026</span> 累計</th>
+                <th class="text-right py-2 px-2"><span class="meps-prev-yr-lbl">2025</span> 同期累計</th>
+                <th class="text-right py-2 px-2">累計 YoY%</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-eps-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+            <tfoot id="monthly-eps-tfoot" class="border-t-2 border-[var(--border)] font-mono tabular-nums bg-[var(--content)]"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dual Visualization Charts: Monthly Bars + Cumulative Line -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold"><span class="active-stock-name">兆豐金</span> 各月單月 EPS 同期比較</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">並排檢視今年與去年各月單月獲利強弱與淡旺季</p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--chart-1);"></span><span class="meps-curr-yr-lbl">2026</span></span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--muted-foreground); opacity:0.45;"></span><span class="meps-prev-yr-lbl">2025</span></span>
+            </div>
+          </div>
+          <div id="monthly-eps-bar-chart" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold"><span class="active-stock-name">兆豐金</span> 累計 EPS 走勢對照（YoY 軌跡）</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">實線位於虛線之上代表累計獲利超車去年（1-3 節起漲條件）</p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5" style="background: var(--chart-1);"></span>今年累計</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 border-t border-dashed border-[var(--muted-foreground)]"></span>去年累計</span>
+            </div>
+          </div>
+          <div id="monthly-eps-cum-chart" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Official Quarterly Financial Statements EPS Comparison (All 7 Stocks Verified + FinMind Sync) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold"><span class="active-stock-name">兆豐金</span> 官方財報「單季 EPS」去年 vs 今年 YoY 對照</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              預載經會計師核閱之官方季報 EPS（Q1–Q4），可隨時一鍵向 FinMind 同步最新季報驗證自結累計誤差。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="qeps-sync-status" class="text-xs text-[var(--muted-foreground)]"></span>
+            <button id="btn-fetch-quarterly-eps" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] text-xs font-semibold cursor-pointer hover:opacity-85 disabled:opacity-60 whitespace-nowrap">
+              <span>⚡</span><span id="btn-qeps-text">同步官方季報 EPS</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[540px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2 px-2">季別</th>
+                <th class="text-right py-2 px-2"><span class="meps-prev-yr-lbl">2025</span> 單季 EPS</th>
+                <th class="text-right py-2 px-2"><span class="meps-curr-yr-lbl">2026</span> 單季 EPS</th>
+                <th class="text-right py-2 px-2">單季增減</th>
+                <th class="text-right py-2 px-2">單季 YoY%</th>
+                <th class="text-right py-2 px-2">同期累計 YoY%</th>
+              </tr>
+            </thead>
+            <tbody id="quarterly-eps-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -974,7 +1127,7 @@
         category: '公股再保險・高息純現金',
         price: 44.20,
         mofBudgetK: 164965, mofShares: 74984000,
-        months: 9, cumEps: 8.76, prevCumEps: 2.85,
+        months: 9, cumEps: 8.76, prevCumEps: 2.00,
         defaultPayout: 40.0, defaultStockDiv: 0.00,
         avgYield3Y: 6.18,
         defaultAvgCost: 30.0,
@@ -1000,24 +1153,119 @@
 
     const STOCK_ORDER = ['2886', '2892', '2880', '5880', '2801', '2834', '2851'];
 
+    const DEFAULT_EPS_TRACKER = {
+      '2886': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [0.28, 0.19, 0.16, 0.33, 0.25, 0.22, 0.29, 0.24, 0.24, 0.10, 0.08, null],
+        prev: [0.22, 0.20, 0.12, 0.15, 0.21, 0.33, 0.29, 0.20, 0.19, 0.14, 0.11, 0.21],
+        note: '已預載兆豐金控官網公告之 2025（114年）1–12 月與 2026（115年）1–11 月自結單月 EPS；12 月公布後直接填入即自動更新累計與 YoY（各月四捨五入合計與官方累計 2.40 元差 0.02 屬尾差）。',
+        qPrev: [0.54, 0.69, 0.68, 0.45],
+        qCurr: [0.63, 0.80, 0.78, null]
+      },
+      '2892': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [0.21, 0.18, 0.19, 0.22, 0.24, 0.21, 0.22, 0.20, 0.17, 0.12, 0.09, null],
+        prev: [null, null, null, null, null, null, null, null, null, null, null, null],
+        note: '已預載第一金控官網 2026（115年）1–11 月自結單月 EPS；補填去年同月即可顯示逐月 YoY，下方亦已預載 2025 vs 2026 官方財報 Q1–Q3 季別 YoY。',
+        qPrev: [0.51, 0.46, 0.54, 0.36],
+        qCurr: [0.57, 0.66, 0.59, null]
+      },
+      '2880': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [null, null, null, null, null, null, null, null, null, null, null, null],
+        prev: [null, null, null, null, null, null, null, null, null, null, null, null],
+        note: '可於每月 10 日華南金公告自結後填入單月 EPS（空白月份不計入累計，自動儲存本機）；下方已預載 2025 vs 2026 官方財報 Q1–Q3 季別 YoY。',
+        qPrev: [0.39, 0.45, 0.59, 0.47],
+        qCurr: [0.55, 0.69, 0.64, null]
+      },
+      '5880': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [null, null, null, null, null, null, null, null, null, null, null, null],
+        prev: [null, null, null, null, null, null, null, null, null, null, null, null],
+        note: '可於每月 10 日合庫金公告自結後填入單月 EPS（空白月份不計入累計，自動儲存本機）；下方已預載 2025 vs 2026 官方財報 Q1–Q3 季別 YoY。',
+        qPrev: [0.32, 0.33, 0.38, 0.33],
+        qCurr: [0.36, 0.45, 0.42, null]
+      },
+      '2801': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [null, null, null, null, null, null, null, null, null, null, null, null],
+        prev: [null, null, null, null, null, null, null, null, null, null, null, null],
+        note: '可於每月 10 日彰銀公告自結後填入單月 EPS（空白月份不計入累計，自動儲存本機）；下方已預載 2025 vs 2026 官方財報 Q1–Q3 季別 YoY。',
+        qPrev: [0.37, 0.41, 0.42, 0.31],
+        qCurr: [0.44, 0.51, 0.50, null]
+      },
+      '2834': {
+        mode: 'monthly',
+        currYear: 2026,
+        curr: [null, null, null, null, null, null, null, null, null, null, null, null],
+        prev: [null, null, null, null, null, null, null, null, null, null, null, null],
+        note: '可於每月 10 日臺企銀公告自結後填入單月 EPS（空白月份不計入累計，自動儲存本機）；下方已預載 2025 vs 2026 官方財報 Q1–Q3 季別 YoY。',
+        qPrev: [0.32, 0.34, 0.35, 0.25],
+        qCurr: [0.35, 0.38, 0.39, null]
+      },
+      '2851': {
+        mode: 'quarterly',
+        currYear: 2026,
+        curr: [null, null, 2.30, null, null, 5.61, null, null, 0.85, null, null, null],
+        prev: [null, null, 0.78, null, null, 0.23, null, null, 0.99, null, null, 1.66],
+        note: '中再保為非金控採季報公告，已預載官方 2025 Q1–Q4 與 2026 Q1–Q3 單季 EPS 於 3月(Q1)、6月(Q2)、9月(Q3)、12月(Q4) 欄位，其餘月份留空即可。',
+        qPrev: [0.78, 0.23, 0.99, 1.66],
+        qCurr: [2.30, 5.61, 0.85, null]
+      }
+    };
+
     function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
+    function sanitizeEpsArr(arr, len) {
+      const out = Array(len).fill(null);
+      if (!Array.isArray(arr)) return out;
+      for (let i = 0; i < len; i++) {
+        const v = arr[i];
+        if (v !== null && v !== '' && v !== undefined && isFinite(Number(v))) {
+          out[i] = Number(v);
+        }
+      }
+      return out;
+    }
+
+    function attachDefaultEpsTracker(stocksObj) {
+      STOCK_ORDER.forEach(k => {
+        if (!stocksObj[k].epsTracker) {
+          stocksObj[k].epsTracker = clone(DEFAULT_EPS_TRACKER[k]);
+        }
+      });
+      return stocksObj;
+    }
+
     function loadStocks() {
+      const merged = attachDefaultEpsTracker(clone(DEFAULT_STOCKS));
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return clone(DEFAULT_STOCKS);
+        if (!raw) return merged;
         const parsed = JSON.parse(raw);
-        const merged = clone(DEFAULT_STOCKS);
         STOCK_ORDER.forEach(k => {
           if (parsed[k]) {
             ['price', 'mofBudgetK', 'mofShares', 'months', 'cumEps', 'prevCumEps', 'defaultPayout', 'defaultStockDiv', 'defaultAvgCost', 'lots', 'odd'].forEach(f => {
               if (parsed[k][f] !== undefined && isFinite(parsed[k][f])) merged[k][f] = parsed[k][f];
             });
+            if (parsed[k].epsTracker) {
+              const et = parsed[k].epsTracker;
+              if (isFinite(Number(et.currYear)) && Number(et.currYear) >= 2020) merged[k].epsTracker.currYear = Number(et.currYear);
+              if (Array.isArray(et.curr)) merged[k].epsTracker.curr = sanitizeEpsArr(et.curr, 12);
+              if (Array.isArray(et.prev)) merged[k].epsTracker.prev = sanitizeEpsArr(et.prev, 12);
+              if (Array.isArray(et.qCurr)) merged[k].epsTracker.qCurr = sanitizeEpsArr(et.qCurr, 4);
+              if (Array.isArray(et.qPrev)) merged[k].epsTracker.qPrev = sanitizeEpsArr(et.qPrev, 4);
+            }
           }
         });
         return merged;
       } catch {
-        return clone(DEFAULT_STOCKS);
+        return merged;
       }
     }
 
@@ -1266,6 +1514,7 @@
       });
 
       renderQuoteStatusBadge(key);
+      renderMonthlyEpsPanel(true);
       renderHistoryTable();
       updateAll();
     }
@@ -2080,14 +2329,446 @@
       }
     }
 
+    function calcYoYPct(curr, prev) {
+      if (curr === null || prev === null || !isFinite(curr) || !isFinite(prev) || prev === 0) return null;
+      return ((curr - prev) / Math.abs(prev)) * 100;
+    }
+
+    function formatYoYCell(curr, prev, showDiff = true) {
+      if (curr === null || prev === null || !isFinite(curr) || !isFinite(prev)) {
+        return `<span class="text-[var(--muted-foreground)]">—</span>`;
+      }
+      const diff = curr - prev;
+      const pct = calcYoYPct(curr, prev);
+      const color = diff > 0.0001 ? 'var(--success)' : (diff < -0.0001 ? 'var(--error)' : 'var(--muted-foreground)');
+      const diffStr = `${diff >= 0 ? '+' : ''}${fmtNum(diff, 2)}`;
+      const pctStr = pct !== null ? `${pct >= 0 ? '+' : ''}${fmtNum(pct, 1)}%` : '—';
+      if (showDiff) {
+        return `<span style="color:${color}; font-weight:600;">${diffStr} <span class="opacity-85">(${pctStr})</span></span>`;
+      }
+      return `<span style="color:${color}; font-weight:700;">${pctStr}</span>`;
+    }
+
+    function parseNullableNum(val) {
+      const s = String(val ?? '').trim();
+      if (s === '') return null;
+      const n = Number(s);
+      return isFinite(n) ? n : null;
+    }
+
+    function getActiveEpsTracker() {
+      const s = STOCKS[state.stockKey];
+      if (!s.epsTracker) s.epsTracker = clone(DEFAULT_EPS_TRACKER[state.stockKey]);
+      return s.epsTracker;
+    }
+
+    function renderMonthlyEpsPanel(rebuildInputs = false) {
+      const s = STOCKS[state.stockKey];
+      const et = getActiveEpsTracker();
+      const currYear = et.currYear || 2026;
+      const prevYear = currYear - 1;
+
+      $('meps-year-pill').textContent = `${currYear} vs ${prevYear}`;
+      $('meps-stock-note').textContent = et.note || '每月公告自結後直接填入單月 EPS，自動計算單月與累計 YoY%。';
+      document.querySelectorAll('.meps-curr-yr-lbl').forEach(el => { el.textContent = String(currYear); });
+      document.querySelectorAll('.meps-prev-yr-lbl').forEach(el => { el.textContent = String(prevYear); });
+
+      if (rebuildInputs) {
+        const qTag = { 2: 'Q1', 5: 'Q2', 8: 'Q3', 11: 'Q4' };
+        const isQMode = et.mode === 'quarterly';
+        $('monthly-eps-tbody').innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const mNum = i + 1;
+          const qBadge = qTag[i]
+            ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono">${qTag[i]}</span>`
+            : '';
+          const isDimRow = isQMode && !qTag[i];
+          const cVal = et.curr[i] !== null ? et.curr[i].toFixed(2) : '';
+          const pVal = et.prev[i] !== null ? et.prev[i].toFixed(2) : '';
+          return `
+            <tr class="${isDimRow ? 'opacity-55' : ''}">
+              <td class="py-1.5 px-2 font-sans font-semibold whitespace-nowrap">${mNum} 月${qBadge}</td>
+              <td class="py-1.5 px-2 text-right">
+                <input id="meps-curr-${i}" data-meps-type="curr" data-meps-idx="${i}" type="number" step="0.01" value="${cVal}"
+                  placeholder="${isDimRow ? '季報留空' : '未公布'}"
+                  class="w-24 px-2 py-1 text-right rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono tabular-nums text-xs focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </td>
+              <td class="py-1.5 px-2 text-right">
+                <input id="meps-prev-${i}" data-meps-type="prev" data-meps-idx="${i}" type="number" step="0.01" value="${pVal}"
+                  placeholder="--"
+                  class="w-24 px-2 py-1 text-right rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] font-mono tabular-nums text-xs focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </td>
+              <td id="meps-yoy-${i}" class="py-1.5 px-2 text-right whitespace-nowrap">—</td>
+              <td id="meps-ccum-${i}" class="py-1.5 px-2 text-right font-semibold text-[var(--primary)]">—</td>
+              <td id="meps-pcum-${i}" class="py-1.5 px-2 text-right text-[var(--muted-foreground)]">—</td>
+              <td id="meps-cyoy-${i}" class="py-1.5 px-2 text-right whitespace-nowrap">—</td>
+            </tr>
+          `;
+        }).join('');
+
+        $('monthly-eps-tbody').querySelectorAll('input[data-meps-type]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const type = inp.getAttribute('data-meps-type');
+            const idx = parseInt(inp.getAttribute('data-meps-idx'), 10);
+            const tracker = getActiveEpsTracker();
+            tracker[type][idx] = parseNullableNum(inp.value);
+            saveStocks();
+            recalcMonthlyEpsDisplay($('monthly-auto-sync') && $('monthly-auto-sync').checked);
+          });
+        });
+      }
+
+      recalcMonthlyEpsDisplay(false);
+      renderQuarterlyEpsTable();
+    }
+
+    function recalcMonthlyEpsDisplay(syncToTrackB = false) {
+      const et = getActiveEpsTracker();
+      const currYear = et.currYear || 2026;
+      const prevYear = currYear - 1;
+
+      let cRun = 0, pRun = 0;
+      let cCount = 0, pCount = 0;
+      let lastCurrIdx = -1;
+      const cCumSeries = Array(12).fill(null);
+      const pCumSeries = Array(12).fill(null);
+
+      for (let i = 0; i < 12; i++) {
+        const cv = et.curr[i];
+        const pv = et.prev[i];
+        if (cv !== null) { cRun += cv; cCount++; lastCurrIdx = i; cCumSeries[i] = cRun; }
+        if (pv !== null) { pRun += pv; pCount++; pCumSeries[i] = pRun; }
+
+        const yoyEl = $(`meps-yoy-${i}`);
+        const ccumEl = $(`meps-ccum-${i}`);
+        const pcumEl = $(`meps-pcum-${i}`);
+        const cyoyEl = $(`meps-cyoy-${i}`);
+        if (!yoyEl) continue;
+
+        yoyEl.innerHTML = formatYoYCell(cv, pv, true);
+        ccumEl.textContent = cv !== null ? fmtNum(cRun, 2) : '—';
+        pcumEl.textContent = pv !== null ? fmtNum(pRun, 2) : '—';
+
+        const prevAtSamePoint = (cv !== null && pCount > 0) ? pRun : null;
+        cyoyEl.innerHTML = formatYoYCell(cv !== null ? cRun : null, prevAtSamePoint, false);
+      }
+
+      // Same-period totals up to lastCurrIdx
+      let samePeriodPrev = 0;
+      let hasSamePeriodPrev = false;
+      if (lastCurrIdx >= 0) {
+        for (let i = 0; i <= lastCurrIdx; i++) {
+          if (et.prev[i] !== null) {
+            samePeriodPrev += et.prev[i];
+            hasSamePeriodPrev = true;
+          }
+        }
+      }
+
+      const fullPrevSum = pCount > 0 ? pRun : null;
+      const currSum = cCount > 0 ? cRun : null;
+      const prevComp = hasSamePeriodPrev ? samePeriodPrev : null;
+
+      // Update tfoot
+      const periodLabel = lastCurrIdx >= 0
+        ? (et.mode === 'quarterly' ? `前 ${Math.ceil((lastCurrIdx + 1) / 3)} 季合計` : `1–${lastCurrIdx + 1} 月累計`)
+        : '尚待填入';
+      $('monthly-eps-tfoot').innerHTML = `
+        <tr>
+          <td class="py-2 px-2 font-sans font-bold text-[var(--foreground)]">${periodLabel}</td>
+          <td class="py-2 px-2 text-right font-bold text-[var(--primary)]">${currSum !== null ? fmtNum(currSum, 2) : '—'}</td>
+          <td class="py-2 px-2 text-right font-semibold text-[var(--muted-foreground)]">${prevComp !== null ? fmtNum(prevComp, 2) : (fullPrevSum !== null ? `${fmtNum(fullPrevSum, 2)} (全)` : '—')}</td>
+          <td class="py-2 px-2 text-right">${formatYoYCell(currSum, prevComp, true)}</td>
+          <td class="py-2 px-2 text-right font-bold text-[var(--primary)]">${currSum !== null ? fmtNum(currSum, 2) : '—'}</td>
+          <td class="py-2 px-2 text-right font-semibold text-[var(--muted-foreground)]">${prevComp !== null ? fmtNum(prevComp, 2) : '—'}</td>
+          <td class="py-2 px-2 text-right">${formatYoYCell(currSum, prevComp, false)}</td>
+        </tr>
+      `;
+
+      // Update 4 KPI cards
+      $('meps-kpi-period').textContent = lastCurrIdx >= 0
+        ? (et.mode === 'quarterly' ? `Q1–Q${Math.ceil((lastCurrIdx + 1) / 3)}` : `1–${lastCurrIdx + 1} 月`)
+        : '尚待填入';
+      $('meps-kpi-year-sub').textContent = `${currYear} 已填 ${cCount} 期 ｜ ${prevYear} 已填 ${pCount} 期`;
+
+      $('meps-kpi-cum').textContent = currSum !== null ? `${fmtNum(currSum, 2)} 元` : '—';
+      $('meps-kpi-prev-cum').textContent = prevComp !== null
+        ? `${prevYear} 同期累計 ${fmtNum(prevComp, 2)} 元`
+        : (fullPrevSum !== null ? `${prevYear} 全年累計 ${fmtNum(fullPrevSum, 2)} 元` : `尚未填入 ${prevYear} 同期`);
+
+      const cumYoY = calcYoYPct(currSum, prevComp);
+      const yoyKpi = $('meps-kpi-cum-yoy');
+      if (cumYoY !== null) {
+        yoyKpi.textContent = `${cumYoY >= 0 ? '+' : ''}${fmtNum(cumYoY, 2)}%`;
+        yoyKpi.style.color = cumYoY > 0 ? 'var(--success)' : (cumYoY < 0 ? 'var(--error)' : 'var(--foreground)');
+        const diff = currSum - prevComp;
+        $('meps-kpi-cum-diff').textContent = `較去年同期 ${diff >= 0 ? '+' : ''}${fmtNum(diff, 2)} 元`;
+      } else {
+        yoyKpi.textContent = '—';
+        yoyKpi.style.color = 'var(--muted-foreground)';
+        $('meps-kpi-cum-diff').textContent = '填入去年同月即可自動計算 YoY';
+      }
+
+      if (lastCurrIdx >= 0) {
+        const lastVal = et.curr[lastCurrIdx];
+        const lastPrev = et.prev[lastCurrIdx];
+        const lastLbl = et.mode === 'quarterly' ? `Q${Math.ceil((lastCurrIdx + 1) / 3)}` : `${lastCurrIdx + 1}月`;
+        $('meps-kpi-last-m').textContent = `${lastLbl}：${fmtNum(lastVal, 2)} 元`;
+        const lastYoY = calcYoYPct(lastVal, lastPrev);
+        if (lastYoY !== null) {
+          const c = lastYoY > 0 ? 'var(--success)' : (lastYoY < 0 ? 'var(--error)' : 'var(--muted-foreground)');
+          $('meps-kpi-last-yoy').innerHTML = `去年同月 ${fmtNum(lastPrev, 2)} 元（<span style="color:${c}; font-weight:700;">${lastYoY >= 0 ? '+' : ''}${fmtNum(lastYoY, 1)}%</span>）`;
+        } else {
+          $('meps-kpi-last-yoy').textContent = '去年同月尚未填入';
+        }
+      } else {
+        $('meps-kpi-last-m').textContent = '—';
+        $('meps-kpi-last-yoy').textContent = '請於下方填入單月 EPS';
+      }
+
+      renderMonthlyEpsCharts(et, cCumSeries, pCumSeries);
+
+      if (syncToTrackB && lastCurrIdx >= 0 && currSum !== null) {
+        $('eps-months').value = String(lastCurrIdx + 1);
+        $('cum-eps').value = Math.max(0, currSum).toFixed(2);
+        if (hasSamePeriodPrev && samePeriodPrev > 0) {
+          $('prev-cum-eps').value = samePeriodPrev.toFixed(2);
+        }
+        persistActiveInputs();
+        updateAll();
+      }
+    }
+
+    function renderMonthlyEpsCharts(et, cCumSeries, pCumSeries) {
+      const allMonthly = [...et.curr, ...et.prev].filter(v => v !== null && isFinite(v));
+      if (allMonthly.length === 0) {
+        const emptyHtml = `<div class="h-44 flex items-center justify-center text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg border border-dashed border-[var(--border)] px-4 text-center">尚無月度輸入資料：於上方表格填入各月單月 EPS，即可即時繪製 YoY 視覺化對比圖表</div>`;
+        $('monthly-eps-bar-chart').innerHTML = emptyHtml;
+        $('monthly-eps-cum-chart').innerHTML = emptyHtml;
+        return;
+      }
+
+      // Chart 1: Side-by-side Monthly Bar Chart
+      const w = 520, h = 215, padL = 44, padR = 12, padT = 20, padB = 28;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const minV = Math.min(0, ...allMonthly) * 1.15;
+      const maxV = Math.max(0.1, ...allMonthly) * 1.18;
+      const span = Math.max(0.1, maxV - minV);
+      const yFor = (v) => padT + ((maxV - v) / span) * ch;
+      const zeroY = yFor(0);
+
+      let svgBar = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[360px] h-auto" role="img" aria-label="各月單月 EPS 同期比較圖">`;
+      for (let g = 0; g <= 4; g++) {
+        const gv = minV + (span / 4) * g;
+        const gy = yFor(gv);
+        svgBar += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>`;
+        svgBar += `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${gv.toFixed(2)}</text>`;
+      }
+      svgBar += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${w - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--muted-foreground)" stroke-width="1" opacity="0.6"/>`;
+
+      const groupW = cw / 12;
+      const bw = Math.min(13, groupW * 0.34);
+      for (let i = 0; i < 12; i++) {
+        const gx = padL + i * groupW + groupW / 2;
+        const pv = et.prev[i];
+        const cv = et.curr[i];
+        if (pv !== null) {
+          const y1 = Math.min(zeroY, yFor(pv));
+          const bh = Math.max(1.5, Math.abs(yFor(pv) - zeroY));
+          svgBar += `<rect x="${(gx - bw - 1).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="var(--muted-foreground)" opacity="0.42"><title>${i + 1}月 去年：${fmtNum(pv, 2)} 元</title></rect>`;
+        }
+        if (cv !== null) {
+          const y1 = Math.min(zeroY, yFor(cv));
+          const bh = Math.max(1.5, Math.abs(yFor(cv) - zeroY));
+          const barColor = cv < 0 ? 'var(--error)' : 'var(--chart-1)';
+          svgBar += `<rect x="${(gx + 1).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${barColor}" opacity="0.9"><title>${i + 1}月 今年：${fmtNum(cv, 2)} 元</title></rect>`;
+        }
+        svgBar += `<text x="${gx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${i + 1}月</text>`;
+      }
+      svgBar += `</svg>`;
+      $('monthly-eps-bar-chart').innerHTML = svgBar;
+
+      // Chart 2: Cumulative EPS Trajectory Line Chart
+      const allCum = [...cCumSeries, ...pCumSeries].filter(v => v !== null && isFinite(v));
+      const cMin = Math.min(0, ...allCum) * 1.1;
+      const cMax = Math.max(0.2, ...allCum) * 1.15;
+      const cSpan = Math.max(0.2, cMax - cMin);
+      const cyFor = (v) => padT + ((cMax - v) / cSpan) * ch;
+
+      let svgCum = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[360px] h-auto" role="img" aria-label="累計 EPS 走勢對照圖">`;
+      for (let g = 0; g <= 4; g++) {
+        const gv = cMin + (cSpan / 4) * g;
+        const gy = cyFor(gv);
+        svgCum += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>`;
+        svgCum += `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${gv.toFixed(2)}</text>`;
+      }
+
+      const prevPts = [];
+      const currPts = [];
+      for (let i = 0; i < 12; i++) {
+        const gx = padL + i * groupW + groupW / 2;
+        if (pCumSeries[i] !== null) prevPts.push({ x: gx, y: cyFor(pCumSeries[i]), v: pCumSeries[i], m: i + 1 });
+        if (cCumSeries[i] !== null) currPts.push({ x: gx, y: cyFor(cCumSeries[i]), v: cCumSeries[i], m: i + 1 });
+        svgCum += `<text x="${gx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${i + 1}月</text>`;
+      }
+
+      if (prevPts.length >= 2) {
+        svgCum += `<polyline points="${prevPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5,4" opacity="0.75"/>`;
+      }
+      prevPts.forEach((p, idx) => {
+        svgCum += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--muted-foreground)" opacity="0.75"><title>去年 1–${p.m}月累計：${fmtNum(p.v, 2)} 元</title></circle>`;
+        if (idx === prevPts.length - 1) {
+          svgCum += `<text x="${Math.min(w - 22, p.x).toFixed(1)}" y="${(p.y + 13).toFixed(1)}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${fmtNum(p.v, 2)}</text>`;
+        }
+      });
+
+      if (currPts.length >= 2) {
+        svgCum += `<polyline points="${currPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round"/>`;
+      }
+      currPts.forEach((p, idx) => {
+        svgCum += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5"><title>今年 1–${p.m}月累計：${fmtNum(p.v, 2)} 元</title></circle>`;
+        if (idx === currPts.length - 1) {
+          svgCum += `<text x="${Math.min(w - 22, p.x).toFixed(1)}" y="${Math.max(12, p.y - 8).toFixed(1)}" text-anchor="middle" fill="var(--chart-1)" font-size="11" font-weight="700" font-family="monospace">${fmtNum(p.v, 2)}</text>`;
+        }
+      });
+
+      svgCum += `</svg>`;
+      $('monthly-eps-cum-chart').innerHTML = svgCum;
+    }
+
+    function renderQuarterlyEpsTable() {
+      const et = getActiveEpsTracker();
+      const qPrev = et.qPrev || [null, null, null, null];
+      const qCurr = et.qCurr || [null, null, null, null];
+      const qLabels = ['第 1 季 (Q1)', '第 2 季 (Q2)', '第 3 季 (Q3)', '第 4 季 (Q4)'];
+
+      let pRun = 0, cRun = 0, pCnt = 0, cCnt = 0;
+      const rowsHtml = qLabels.map((lbl, idx) => {
+        const pv = qPrev[idx];
+        const cv = qCurr[idx];
+        if (pv !== null) { pRun += pv; pCnt++; }
+        if (cv !== null) { cRun += cv; cCnt++; }
+        const diffCell = (cv !== null && pv !== null)
+          ? `<span style="color:${cv >= pv ? 'var(--success)' : 'var(--error)'};">${cv - pv >= 0 ? '+' : ''}${fmtNum(cv - pv, 2)}</span>`
+          : `<span class="text-[var(--muted-foreground)]">—</span>`;
+        const cumPrevMatch = (cv !== null && pCnt > idx) ? pRun : null;
+        return `
+          <tr>
+            <td class="py-2 px-2 font-sans font-semibold">${lbl}</td>
+            <td class="py-2 px-2 text-right text-[var(--muted-foreground)]">${pv !== null ? fmtNum(pv, 2) : '—'}</td>
+            <td class="py-2 px-2 text-right font-bold text-[var(--primary)]">${cv !== null ? fmtNum(cv, 2) : '尚未公布'}</td>
+            <td class="py-2 px-2 text-right">${diffCell}</td>
+            <td class="py-2 px-2 text-right">${formatYoYCell(cv, pv, false)}</td>
+            <td class="py-2 px-2 text-right">${formatYoYCell(cv !== null ? cRun : null, cumPrevMatch, false)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      let samePrev = 0, hasSame = false;
+      for (let i = 0; i < 4; i++) {
+        if (qCurr[i] !== null && qPrev[i] !== null) { samePrev += qPrev[i]; hasSame = true; }
+      }
+      const totalRow = `
+        <tr class="bg-[var(--content)] font-bold">
+          <td class="py-2 px-2 font-sans">已公布季別合計（${cCnt} 季）</td>
+          <td class="py-2 px-2 text-right text-[var(--muted-foreground)]">${hasSame ? fmtNum(samePrev, 2) : (pCnt ? fmtNum(pRun, 2) : '—')}</td>
+          <td class="py-2 px-2 text-right text-[var(--primary)]">${cCnt ? fmtNum(cRun, 2) : '—'}</td>
+          <td class="py-2 px-2 text-right">${hasSame ? `<span style="color:${cRun >= samePrev ? 'var(--success)' : 'var(--error)'};">${cRun - samePrev >= 0 ? '+' : ''}${fmtNum(cRun - samePrev, 2)}</span>` : '—'}</td>
+          <td class="py-2 px-2 text-right">${formatYoYCell(cCnt ? cRun : null, hasSame ? samePrev : null, false)}</td>
+          <td class="py-2 px-2 text-right text-[var(--muted-foreground)] font-sans text-[11px]">${pCnt === 4 ? `去年全年 ${fmtNum(pRun, 2)}` : ''}</td>
+        </tr>
+      `;
+      $('quarterly-eps-tbody').innerHTML = rowsHtml + totalRow;
+    }
+
+    async function fetchOfficialQuarterlyEps() {
+      const code = state.stockKey;
+      const et = getActiveEpsTracker();
+      const btn = $('btn-fetch-quarterly-eps');
+      const statusEl = $('qeps-sync-status');
+      btn.disabled = true;
+      $('btn-qeps-text').textContent = '同步中...';
+      statusEl.textContent = '正在向 FinMind 查詢官方季報...';
+      statusEl.style.color = 'var(--muted-foreground)';
+
+      try {
+        const prevYr = (et.currYear || 2026) - 1;
+        const currYr = et.currYear || 2026;
+        const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=${encodeURIComponent(code)}&start_date=${prevYr}-01-01`;
+        const json = await fetchWithTimeout(url, 10000);
+        if (!json || !Array.isArray(json.data)) throw new Error('Invalid FinMind response');
+        const epsRows = json.data.filter(r => r.type === 'EPS' && isFinite(Number(r.value)));
+        if (epsRows.length === 0) throw new Error('查無季報 EPS 資料');
+
+        const qMap = { '03': 0, '06': 1, '09': 2, '12': 3 };
+        const nextPrev = [...(et.qPrev || [null, null, null, null])];
+        const nextCurr = [...(et.qCurr || [null, null, null, null])];
+        let matched = 0;
+
+        epsRows.forEach(r => {
+          const [yrStr, moStr] = String(r.date || '').split('-');
+          const yr = parseInt(yrStr, 10);
+          const qi = qMap[moStr];
+          if (qi === undefined) return;
+          if (yr === prevYr) { nextPrev[qi] = Number(r.value); matched++; }
+          if (yr === currYr) { nextCurr[qi] = Number(r.value); matched++; }
+        });
+
+        if (matched === 0) throw new Error('尚未有新年度季報');
+        et.qPrev = nextPrev;
+        et.qCurr = nextCurr;
+
+        if (et.mode === 'quarterly') {
+          const slotIdx = [2, 5, 8, 11];
+          slotIdx.forEach((mi, qi) => {
+            if (nextPrev[qi] !== null) et.prev[mi] = nextPrev[qi];
+            if (nextCurr[qi] !== null) et.curr[mi] = nextCurr[qi];
+          });
+          renderMonthlyEpsPanel(true);
+        } else {
+          renderQuarterlyEpsTable();
+        }
+        saveStocks();
+        statusEl.textContent = `已同步官方財報（${matched} 季）`;
+        statusEl.style.color = 'var(--success)';
+      } catch (err) {
+        statusEl.textContent = '季報同步暫無法連線，維持已預載官方數據';
+        statusEl.style.color = 'var(--warning)';
+      } finally {
+        btn.disabled = false;
+        $('btn-qeps-text').textContent = '同步官方季報 EPS';
+      }
+    }
+
     // Bindings
     $('stock-select').addEventListener('change', (e) => selectStock(e.target.value));
     $('btn-fetch-price').addEventListener('click', () => handleFetchPrices([state.stockKey], $('btn-fetch-price')));
     $('btn-fetch-all').addEventListener('click', () => handleFetchPrices(STOCK_ORDER, $('btn-fetch-all')));
     $('btn-compare-fetch-all').addEventListener('click', () => handleFetchPrices(STOCK_ORDER, $('btn-compare-fetch-all')));
+    $('btn-goto-monthlyeps').addEventListener('click', () => switchTab('monthlyeps'));
+    $('btn-apply-monthly-eps').addEventListener('click', () => {
+      recalcMonthlyEpsDisplay(true);
+      switchTab('estimate');
+    });
+    $('btn-rollover-eps-year').addEventListener('click', () => {
+      const et = getActiveEpsTracker();
+      et.prev = [...et.curr];
+      et.curr = Array(12).fill(null);
+      et.qPrev = [...et.qCurr];
+      et.qCurr = Array(4).fill(null);
+      et.currYear = (et.currYear || 2026) + 1;
+      saveStocks();
+      renderMonthlyEpsPanel(true);
+    });
+    $('btn-clear-curr-monthly').addEventListener('click', () => {
+      const et = getActiveEpsTracker();
+      et.curr = Array(12).fill(null);
+      saveStocks();
+      renderMonthlyEpsPanel(true);
+    });
+    $('btn-fetch-quarterly-eps').addEventListener('click', fetchOfficialQuarterlyEps);
     $('btn-export-csv').addEventListener('click', exportCsv);
     $('btn-reset-all').addEventListener('click', () => {
-      STOCKS = clone(DEFAULT_STOCKS);
+      STOCKS = attachDefaultEpsTracker(clone(DEFAULT_STOCKS));
       Object.keys(liveQuotes).forEach(k => delete liveQuotes[k]);
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       selectStock(state.stockKey);
