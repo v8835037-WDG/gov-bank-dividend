@@ -98,6 +98,13 @@
           <button id="btn-export-csv" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium cursor-pointer hover:opacity-85">
             匯出 CSV
           </button>
+          <button id="btn-export-json" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium cursor-pointer hover:opacity-85" title="匯出全部 7 檔設定、持股與各月 EPS 備份檔（JSON）">
+            💾 備份設定
+          </button>
+          <button id="btn-import-json" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium cursor-pointer hover:opacity-85" title="從備份 JSON 檔還原設定（支援手機／電腦跨裝置同步）">
+            📂 匯入設定
+          </button>
+          <input id="import-json-file" type="file" accept=".json,application/json" class="hidden" />
           <button id="btn-reset-all" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:opacity-85" title="重設所有數值為 2026/116年度預設基準">
             重設基準
           </button>
@@ -2739,6 +2746,124 @@
       }
     }
 
+    function showSaveNotice(msg, isError = false, durationMs = 2600) {
+      const el = $('save-indicator');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? 'var(--error)' : 'var(--success)';
+      clearTimeout(el._noticeTimer);
+      el._noticeTimer = setTimeout(() => {
+        el.textContent = '本機同步';
+        el.style.color = 'var(--success)';
+      }, durationMs);
+    }
+
+    function exportSettingsJson() {
+      const payload = {
+        app: 'gov-bank-dividend',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        state: {
+          stockKey: state.stockKey,
+          adopt: state.adopt,
+          calMonth: state.calMonth
+        },
+        stocks: {}
+      };
+      STOCK_ORDER.forEach(k => {
+        const s = STOCKS[k];
+        payload.stocks[k] = {
+          price: s.price,
+          mofBudgetK: s.mofBudgetK,
+          mofShares: s.mofShares,
+          months: s.months,
+          cumEps: s.cumEps,
+          prevCumEps: s.prevCumEps,
+          defaultPayout: s.defaultPayout,
+          defaultStockDiv: s.defaultStockDiv,
+          defaultAvgCost: s.defaultAvgCost,
+          lots: s.lots,
+          odd: s.odd,
+          epsTracker: s.epsTracker ? {
+            currYear: s.epsTracker.currYear,
+            curr: s.epsTracker.curr,
+            prev: s.epsTracker.prev,
+            qCurr: s.epsTracker.qCurr,
+            qPrev: s.epsTracker.qPrev
+          } : null
+        };
+      });
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gov-bank-dividend-backup-${dateStamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showSaveNotice('已匯出 JSON 備份 ✓');
+    }
+
+    async function importSettingsJson(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rawStocks = (parsed && typeof parsed === 'object' && parsed.stocks && typeof parsed.stocks === 'object')
+          ? parsed.stocks
+          : parsed;
+
+        if (!rawStocks || typeof rawStocks !== 'object') {
+          throw new Error('Invalid JSON structure');
+        }
+
+        let matchedStocks = 0;
+        const merged = attachDefaultEpsTracker(clone(DEFAULT_STOCKS));
+        STOCK_ORDER.forEach(k => {
+          const item = rawStocks[k];
+          if (!item || typeof item !== 'object') return;
+          matchedStocks++;
+          ['price', 'mofBudgetK', 'mofShares', 'months', 'cumEps', 'prevCumEps', 'defaultPayout', 'defaultStockDiv', 'defaultAvgCost', 'lots', 'odd'].forEach(f => {
+            if (item[f] !== undefined && item[f] !== null && isFinite(Number(item[f]))) {
+              merged[k][f] = Number(item[f]);
+            }
+          });
+          if (item.epsTracker && typeof item.epsTracker === 'object') {
+            const et = item.epsTracker;
+            if (isFinite(Number(et.currYear)) && Number(et.currYear) >= 2020) merged[k].epsTracker.currYear = Number(et.currYear);
+            if (Array.isArray(et.curr)) merged[k].epsTracker.curr = sanitizeEpsArr(et.curr, 12);
+            if (Array.isArray(et.prev)) merged[k].epsTracker.prev = sanitizeEpsArr(et.prev, 12);
+            if (Array.isArray(et.qCurr)) merged[k].epsTracker.qCurr = sanitizeEpsArr(et.qCurr, 4);
+            if (Array.isArray(et.qPrev)) merged[k].epsTracker.qPrev = sanitizeEpsArr(et.qPrev, 4);
+          }
+        });
+
+        if (matchedStocks === 0) throw new Error('檔案內無相容的公股金融設定資料');
+
+        STOCKS = merged;
+        if (parsed.state && typeof parsed.state === 'object') {
+          if (['mof', 'eps', 'avg', 'custom'].includes(parsed.state.adopt)) {
+            state.adopt = parsed.state.adopt;
+            document.querySelectorAll('.mode-pill').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-adopt') === state.adopt);
+            });
+          }
+          if (isFinite(Number(parsed.state.calMonth))) {
+            const m = Math.min(12, Math.max(1, parseInt(parsed.state.calMonth, 10)));
+            state.calMonth = m;
+            $('cal-month-select').value = String(m);
+          }
+        }
+
+        const nextKey = (parsed.state && STOCKS[parsed.state.stockKey]) ? parsed.state.stockKey : state.stockKey;
+        saveStocks();
+        selectStock(nextKey);
+        showSaveNotice(`已還原 ${matchedStocks} 檔設定 ✓`, false, 3500);
+      } catch (err) {
+        showSaveNotice('匯入失敗：請選擇有效的備份 JSON 檔', true, 3800);
+      }
+    }
+
     // Bindings
     $('stock-select').addEventListener('change', (e) => selectStock(e.target.value));
     $('btn-fetch-price').addEventListener('click', () => handleFetchPrices([state.stockKey], $('btn-fetch-price')));
@@ -2767,6 +2892,13 @@
     });
     $('btn-fetch-quarterly-eps').addEventListener('click', fetchOfficialQuarterlyEps);
     $('btn-export-csv').addEventListener('click', exportCsv);
+    $('btn-export-json').addEventListener('click', exportSettingsJson);
+    $('btn-import-json').addEventListener('click', () => $('import-json-file').click());
+    $('import-json-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) await importSettingsJson(file);
+      e.target.value = '';
+    });
     $('btn-reset-all').addEventListener('click', () => {
       STOCKS = attachDefaultEpsTracker(clone(DEFAULT_STOCKS));
       Object.keys(liveQuotes).forEach(k => delete liveQuotes[k]);
